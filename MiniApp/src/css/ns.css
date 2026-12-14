@@ -74,11 +74,20 @@
 .ns-root .ns-chip:active{transform:scale(.94)}
 .ns-root .ns-chev{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 .ns-root .ns-card{background:#fff;border-radius:26px;box-shadow:0 20px 40px -26px rgba(10,47,94,.45),0 1px 4px rgba(10,47,94,.05)}
-.ns-root .ns-hero{position:relative;overflow:hidden}
+.ns-root .ns-hero{position:relative;overflow:hidden;isolation:isolate}
 .ns-root .ns-dots{position:absolute;left:0;top:0;right:0;bottom:0;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
 .ns-root .ns-sun{position:absolute;right:38px;top:104px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFE08A,#F6B93B 60%,#E59A12);box-shadow:0 0 50px 14px rgba(246,185,59,.35);animation:ns-glow 5s ease-in-out infinite}
 .ns-root .ns-nd{position:absolute;width:5px;height:5px;border-radius:50%;background:#8AD6F7;box-shadow:0 0 10px #8AD6F7;animation:ns-twinkle 3.2s ease-in-out infinite}
 .ns-root .ns-scene{position:absolute;left:50%;bottom:-1px;width:430px;margin-left:-215px}
+/* Nền ảnh phong cảnh của hero (ns-scenes.jsx): 3 ảnh crossfade 18s, mỗi ảnh ~6s, zoom chậm.
+   z-index:-1 + isolation của .ns-hero → ảnh nằm trên nền gradient nhưng dưới mọi nội dung. */
+.ns-root .ns-photos{position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;overflow:hidden;background:#124A94}
+.ns-root .ns-photo{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transform-origin:50% 60%;animation:ns-photo 18s linear infinite both}
+.ns-root .ns-photo--1{opacity:1;animation-delay:-1s}
+.ns-root .ns-photo--2{animation-delay:5s}
+.ns-root .ns-photo--3{animation-delay:11s}
+.ns-root .ns-photos__shade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(6,30,66,.72) 0%,rgba(8,38,82,.5) 42%,rgba(8,38,82,.5) 82%,rgba(238,244,250,.9) 100%)}
+@keyframes ns-photo{0%{opacity:0;transform:scale(1.12)}5%{opacity:1}33%{opacity:1}38%{opacity:0;transform:scale(1.02)}100%{opacity:0;transform:scale(1.02)}}
 .ns-root .ns-r1{animation:ns-drift 9s ease-in-out infinite alternate}
 .ns-root .ns-r2{animation:ns-drift 6.5s ease-in-out infinite alternate-reverse}
 .ns-root .ns-rv{stroke-dasharray:2 9;animation:ns-flow 1.1s linear infinite}

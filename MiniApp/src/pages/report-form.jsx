@@ -45,7 +45,8 @@ function detectViaBrowser() {
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => reject(new Error("Không lấy được vị trí")),
-      { enableHighAccuracy: true, timeout: 10000 }
+      // maximumAge: 0 — luôn đo GPS mới, không dùng vị trí cũ đã cache.
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });
 }
@@ -66,15 +67,18 @@ async function detectLocation() {
 // Dịch toạ độ → địa chỉ đọc được qua Backend (KHÔNG gọi Nominatim thẳng từ
 // đây — WebView Zalo Mini App thật chỉ cho fetch tới domain đã khai báo,
 // xem comment ở route /api/public/reverse-geocode phía Backend).
+// Địa chỉ dựng từ đúng toạ độ hiện tại của máy — không tra được thì hiện toạ độ
+// gốc để người dân tự sửa, KHÔNG thay bằng địa chỉ mặc định của xã.
 async function reverseGeocode(lat, lng) {
+  const raw = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   try {
     const res = await fetch(
       `${API_BASE_URL}/api/public/reverse-geocode?lat=${lat}&lng=${lng}`
     );
-    const data = await res.json();
-    return data.address || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data.address ? data.address : raw;
   } catch {
-    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    return raw;
   }
 }
 

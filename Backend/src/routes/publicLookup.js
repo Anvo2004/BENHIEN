@@ -196,21 +196,38 @@ router.get("/site-info", async (req, res) => {
 // comment đầu newsScrapeService.js). MiniApp chỉ cần gọi domain Backend đã
 // khai báo sẵn.
 //
-// Chỉ lấy phần chi tiết nhỏ (thôn/đường) từ Nominatim rồi tự ghép "xã Nông
-// Sơn, TP. Đà Nẵng" — KHÔNG dùng thẳng field hành chính cấp huyện/tỉnh của
-// Nominatim vì dữ liệu OSM cho khu vực mới sáp nhập (2025) nhiều khả năng
-// chưa cập nhật, có thể vẫn ghi tên xã/huyện cũ trước sáp nhập gây nhầm lẫn
-// cho người dân.
-function pickLocalDetail(address = {}) {
-  const candidates = [
-    address.hamlet,
-    address.village,
-    address.suburb,
-    address.quarter,
-    address.hamlet_ward,
-    address.road,
-  ].filter(Boolean);
-  return candidates[0] || "";
+// Địa chỉ dựng HOÀN TOÀN từ toạ độ thật của máy (số nhà, đường, thôn/khu phố,
+// phường/xã, tỉnh/TP theo OSM) — KHÔNG ghép cứng tên xã Bến Hiên, vì người
+// phản ánh có thể đang ở nơi khác. Không tra được thì trả 502 để MiniApp hiện
+// toạ độ gốc cho người dân tự sửa, KHÔNG trả về một địa chỉ mặc định.
+const ADDRESS_KEYS = [
+  ["house_number", "road"],
+  ["hamlet", "isolated_dwelling", "neighbourhood", "quarter", "residential"],
+  ["village", "suburb", "city_district", "town"],
+  ["municipality", "county", "city"],
+  ["state", "province"],
+];
+
+function formatAddress(data = {}) {
+  const a = data.address || {};
+  const parts = [];
+  const push = (v) => {
+    const t = String(v || "").trim();
+    if (t && !parts.some((p) => p.toLowerCase() === t.toLowerCase())) parts.push(t);
+  };
+  // Dòng đầu: "12 Đường ABC" (số nhà + đường) hoặc chỉ tên đường.
+  const street = [a.house_number, a.road].filter(Boolean).join(" ");
+  push(street);
+  for (const group of ADDRESS_KEYS.slice(1)) {
+    for (const key of group) push(a[key]);
+  }
+  if (parts.length) return parts.join(", ");
+  // Không có thành phần chi tiết → dùng display_name, bỏ mã bưu chính + quốc gia.
+  return String(data.display_name || "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter((x) => x && !/^\d{5,6}$/.test(x) && !/^vi[eệ]t nam$/i.test(x))
+    .join(", ");
 }
 
 // ===== Đổi token vị trí của zmp-sdk getLocation() thành toạ độ =====
@@ -247,25 +264,28 @@ router.post("/zalo-location", async (req, res) => {
 router.get("/reverse-geocode", async (req, res) => {
   const lat = parseFloat(req.query.lat);
   const lng = parseFloat(req.query.lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     return res.status(400).json({ error: "Thiếu hoặc sai toạ độ lat/lng" });
   }
 
-  const FALLBACK = `xã Bến Hiên, TP. Đà Nẵng`;
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&accept-language=vi&zoom=16`;
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&accept-language=vi&zoom=18&addressdetails=1`;
     const r = await fetch(url, {
       // TODO: thêm "(contact: <email UBND xã Bến Hiên>)" khi có email chính thức
       // — chính sách Nominatim khuyến nghị User-Agent kèm thông tin liên hệ.
       headers: { "User-Agent": "UBND-BenHien-GopY/1.0" },
+      signal: AbortSignal.timeout(10000),
     });
-    const data = await r.json();
-    const detail = pickLocalDetail(data.address);
-    const address = detail ? `${detail}, ${FALLBACK}` : data.display_name || FALLBACK;
+    const data = await r.json().catch(() => ({}));
+    const address = r.ok && !data.error ? formatAddress(data) : "";
+    if (!address) {
+      console.warn("[ReverseGeocode] Không có địa chỉ cho", lat, lng, data?.error || `HTTP ${r.status}`);
+      return res.status(502).json({ error: "Không tra được địa chỉ từ toạ độ" });
+    }
     res.json({ address });
   } catch (err) {
     console.warn("[ReverseGeocode] Lỗi:", err.message);
-    res.json({ address: FALLBACK });
+    res.status(502).json({ error: "Không tra được địa chỉ từ toạ độ" });
   }
 });
 
