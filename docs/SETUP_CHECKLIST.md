@@ -110,6 +110,8 @@ credentials/ID/nội dung đặc thù Nông Sơn đã gỡ bỏ, thay bằng pla
 ## 6. AI
 
 - [ ] `ANTHROPIC_API_KEY` cho Trợ lý số (trống thì chatbot tự tắt, 503).
+- [x] Chatbot Chative "Danang AI" cho mục **Trợ lý Công dân số** (2026-12-14): `CHATIVE_WIDGET_URL` trong `Backend/.env` (phần `src` của mã nhúng). Có giá trị thì MiniApp nhúng trang `/tro-ly-cong-dan` của Backend, trống thì dùng Trợ lý số AI nội bộ. Cần đặt cả trong `.env` trên VPS.
+- [ ] Form hỏi Tên/Email trước khi chat là cấu hình bên Chative (kênh Website → Pre-chat form), muốn bỏ thì tắt ở đó. Nếu trong app Zalo thật khung chat trắng: thêm `benhienapi.dxvtech.vn`, `messenger.svc.chative.io`, `gateway.svc.chative.io`, `media.chative.io`, `app.cdn.chative.io` vào danh sách domain của Mini App.
 
 ## 7. CI/CD
 

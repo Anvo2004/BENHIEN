@@ -4,6 +4,7 @@ const cors = require("cors");
 const path = require("path");
 const config = require("./config");
 const routes = require("./routes");
+const { getChativeWidgetUrl, renderChativePage } = require("./utils/chative");
 
 const app = express();
 
@@ -160,6 +161,15 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 </body>
 </html>
 `));
+
+// Trợ lý Công dân số: trang chỉ chứa chatbot Chative, MiniApp nhúng bằng iframe
+// (xem utils/chative.js). Chưa cấu hình CHATIVE_WIDGET_URL thì 404.
+app.get("/tro-ly-cong-dan", (req, res) => {
+  const widgetUrl = getChativeWidgetUrl();
+  if (!widgetUrl) return res.status(404).send("Chưa cấu hình chatbot Trợ lý Công dân số");
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(renderChativePage(widgetUrl));
+});
 
 app.use("/api", routes);
 

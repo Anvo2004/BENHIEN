@@ -1325,6 +1325,35 @@ body {
 }
 
 /* Assistant */
+// Trợ lý Công dân số — iframe chatbot Chative (assistant.jsx → ChatbotFrame),
+// phủ phần giữa Header và thanh menu dưới (.bottom-nav: cao 68px, cách đáy 12px).
+.assistant-chatbot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: #{$header-clearance};
+  bottom: calc(88px + var(--zaui-safe-area-inset-bottom, 0px));
+  background: #fff;
+
+  &__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  &__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #536c84;
+    font-size: 14px;
+    pointer-events: none;
+  }
+}
+
 .assistant {
   padding: calc(#{$header-clearance} + 24px) 16px 24px;
 

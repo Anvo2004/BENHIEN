@@ -49,6 +49,15 @@ module.exports = {
     model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5",
   },
 
+  // ===== Trợ lý Công dân số — chatbot Chative (livechat) =====
+  // URL script nhúng messenger.js do Chative cấp (Chative → kênh Website → mã nhúng,
+  // lấy phần src="..."). Có giá trị thì mục "Trợ lý Công dân số" của MiniApp mở
+  // chatbot này (trang /tro-ly-cong-dan, xem app.js); trống thì dùng Trợ lý số AI
+  // nội bộ (Claude) như cũ. Chỉ nhận URL https thuộc *.chative.io.
+  chative: {
+    widgetUrl: process.env.CHATIVE_WIDGET_URL || "",
+  },
+
   // Thư mục chứa media tĩnh nặng (video Kỹ năng PCTT) — nằm ngoài git, phục vụ
   // qua express.static, không bị đụng tới bởi git pull / npm ci khi deploy.
   mediaDir: process.env.MEDIA_DIR || path.join(__dirname, "..", "..", "media"),

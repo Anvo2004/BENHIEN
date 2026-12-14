@@ -15,6 +15,7 @@ const VanHoa = require("../models/VanHoa");
 const SiteInfo = require("../models/SiteInfo");
 const ThuTucHanhChinh = require("../models/ThuTucHanhChinh");
 const AppLink = require("../models/AppLink");
+const { getChativeWidgetUrl } = require("../utils/chative");
 
 const router = express.Router();
 
@@ -181,6 +182,12 @@ router.get("/du-lich", async (req, res) => {
 router.get("/van-hoa", async (req, res) => {
   const doc = (await VanHoa.findOne().lean()) || {};
   res.json(doc);
+});
+
+// MiniApp hỏi xem có chatbot Chative không (mục "Trợ lý Công dân số"): có thì
+// nhúng trang /tro-ly-cong-dan, không thì dùng Trợ lý số AI nội bộ.
+router.get("/chatbot", (req, res) => {
+  res.json({ enabled: Boolean(getChativeWidgetUrl()), path: "/tro-ly-cong-dan" });
 });
 
 router.get("/site-info", async (req, res) => {
