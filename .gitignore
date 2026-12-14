@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.local
+*.log
+www/
+dist/
+.zmp/
+
+Backend/media/
+Backend/public/images/
+
+# Ghi chú chứa mật khẩu/connection string — không commit
+docs/Data.md
+
+# Cong van co SDT ca nhan + chu ky — khong dua len repo cong khai
+docs/*.signed.pdf

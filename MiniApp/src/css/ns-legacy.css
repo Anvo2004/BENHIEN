@@ -1,0 +1,134 @@
+/* =====================================================================
+   Lớp đồng bộ giao diện "Nông Sơn Số" cho các trang tra cứu/biểu mẫu cũ
+   (Dân số, Thôn xóm, TTHC, Văn hóa, Du lịch, PCTT, Lịch y tế, Phản ánh,
+   Tra cứu hồ sơ, Văn bản, Lịch cắt điện, Thông báo, Trợ lý số, Tin tức...).
+   Không đổi cấu trúc JSX — chỉ ghi đè kiểu của các lớp dùng chung để các
+   trang này có cùng ngôn ngữ thiết kế: hero có cảnh núi-sông, thẻ bo lớn đổ
+   bóng mềm, ô nhập/nút/tab/chip theo bộ thiết kế. Nạp SAU app.scss.
+   Tiền tố `body` để thắng độ ưu tiên của app.scss mà không cần !important.
+   ===================================================================== */
+
+/* ---------- Khung chung ---------- */
+body{background:#EEF4FA;color:#0B2540;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body .zaui-page{background:#EEF4FA}
+body .zaui-header,body .zaui-header-bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body .zaui-header .zaui-header-title,body .zaui-header-title{font-weight:800;color:#0B2540}
+body .section{padding-left:16px;padding-right:16px}
+body .section__title,body .sec-title{font-weight:800;color:#0B2540}
+
+/* ---------- Hero các trang tra cứu (có cảnh núi - sông - lúa) ---------- */
+body .lookup-hero,body .culture-hero,body .tourism-hero{
+  position:relative;overflow:hidden;color:#fff;border-radius:0;
+  padding:calc(var(--zaui-safe-area-inset-top,0px) + 44px + 22px) 20px 78px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 80' preserveAspectRatio='none'%3E%3Cpath d='M70 80 L125 28 L190 80Z' fill='%231458A8'/%3E%3Cpath d='M125 28 L158 80 L190 80Z' fill='%232272C6'/%3E%3Cpath d='M165 80 L245 8 L330 80Z' fill='%230E4A92'/%3E%3Cpath d='M245 8 L285 80 L330 80Z' fill='%231A66B8'/%3E%3Cpath d='M186 72 L243 20' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M300 80 L360 38 L430 80Z' fill='%231D6DBD'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='120' cy='66' rx='30' ry='6'/%3E%3Ccircle cx='108' cy='62' r='6'/%3E%3Ccircle cx='126' cy='59' r='8'/%3E%3Cellipse cx='300' cy='68' rx='24' ry='5'/%3E%3Ccircle cx='308' cy='62' r='7'/%3E%3C/g%3E%3Cpath d='M0 56 Q100 46 215 54 T430 48 V80 H0Z' fill='%23D2D43F'/%3E%3Cpath d='M0 64 Q110 54 225 62 T430 57 V80 H0Z' fill='%23AFC23B'/%3E%3Cpath d='M0 72 Q120 62 235 70 T430 65 V80 H0Z' fill='%238DA836'/%3E%3Cpath d='M340 52 C310 58 280 58 270 66 S286 76 272 82' fill='none' stroke='%2329A8DE' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M0 76 Q110 68 220 74 T430 70 V80 H0Z' fill='%23EEF4FA'/%3E%3C/svg%3E") bottom center/100% 64px no-repeat,
+    linear-gradient(180deg,#0F4388 0%,#1A68B6 58%,#52AAE3 100%);
+}
+body .lookup-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%);pointer-events:none}
+body .lookup-hero > *,body .culture-hero > *,body .tourism-hero > *{position:relative}
+body .lookup-hero__title,body .culture-hero__title,body .tourism-hero__title{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 4px;color:#fff}
+body .lookup-hero__desc,body .culture-hero__desc,body .tourism-hero__desc{font-size:13px;font-weight:500;color:#DCEBFA;opacity:1;line-height:1.45}
+body .lookup-hero__icon,body .culture-hero__icon,body .tourism-hero__icon{display:inline-grid;place-items:center;font-size:0;margin:0 0 6px}
+body .lookup-hero__stats{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body .lookup-hero__stat{border-radius:18px;padding:11px 12px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body .lookup-hero__stat-value{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff}
+body .lookup-hero__stat-label{font-size:11.5px;font-weight:500;color:#DCEBFA}
+/* các trang có vùng nội dung ngay dưới hero: kéo chồng nhẹ lên cảnh */
+body .page-lookup .section,body .page-culture .section,body .page-tourism .section{padding-top:16px}
+
+/* ---------- Biểu tượng hero 3D ---------- */
+.ns-heroicon{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(160deg,#fff 10%,#E3EEFA);box-shadow:inset 0 1px 0 #fff,0 12px 20px -12px rgba(5,25,60,.6)}
+.ns-heroicon svg{width:42px;height:42px;overflow:visible;filter:drop-shadow(0 3px 3px rgba(10,47,94,.18))}
+.ns-heroicon.is-emoji{font-size:28px}
+
+/* ---------- Thẻ nội dung ---------- */
+body .hoso-card,body .vanban-card,body .tthc-card,body .dien-card,body .village-card,body .my-reports__card,
+body .trocap-card,body .pop-stats__card,body .trocap-stats__card,body .report-success__card,body .gender-split,
+body .idea-card,body .news-card--compact,body .culture-act-card,body .culture-news-card,body .tourism-hl-card,body .tourism-spot-card,
+body .service-list__item,body .listcard,body .warning-box{
+  background:#fff;border:0;border-radius:22px;
+  box-shadow:0 18px 32px -26px rgba(10,47,94,.55),0 1px 3px rgba(10,47,94,.05);
+}
+body .dien-card{border-left:0;position:relative;padding:14px 16px 14px 20px}
+body .dien-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#29A8DE,#F6B93B)}
+body .tthc-card,body .vanban-card,body .village-card,body .hoso-card{padding:14px 16px}
+body .warning-box{background:#FFF7E0;color:#7F4E00;box-shadow:none;border-radius:18px}
+body .tthc-card__tag,body .vanban-card__tag{border-radius:99px;font-weight:700;background:#DFEBF9;color:#1459A8}
+body .tthc-card__tag--muc4{background:#DCF3E6;color:#18633F}
+body .tthc-card__link{border-radius:14px;background:#EAF3FC;color:#1666B0;font-weight:700}
+body .village-card__icon{border-radius:16px;background:#EEF3CF;color:#566F12}
+body .pop-stats__icon,body .trocap-stats__icon{border-radius:14px;background:#DFEBF9}
+body .pop-stats__value,body .trocap-stats__value,body .stats-row__value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#0B2540}
+
+/* ---------- Ô nhập, chọn, tìm kiếm ---------- */
+body .lookup-search,body .dien-filter__select,body .dien-filter input[type=date],body .my-reports__code-input,
+body .report-form input[type=text],body .report-form input[type=tel],body .report-form select,body .report-form textarea,
+body .report-form input,body .assistant__input,body .assistant input{
+  border:1.5px solid #CFE0F2;border-radius:16px;background:#F7FAFD;color:#0B2540;padding:0 14px;min-height:48px;
+  font-family:inherit;font-size:14px;font-weight:600;outline:none;box-sizing:border-box;
+}
+body .report-form textarea{padding:12px 14px}
+body .lookup-search:focus,body .dien-filter__select:focus,body .my-reports__code-input:focus,
+body .report-form input:focus,body .report-form select:focus,body .report-form textarea:focus,body .assistant input:focus{
+  border-color:#1F7FD0;box-shadow:0 0 0 4px rgba(31,127,208,.15);
+}
+body .dien-filter{background:#fff;border-radius:22px;padding:14px;box-shadow:0 18px 32px -26px rgba(10,47,94,.55)}
+
+/* ---------- Nút ---------- */
+body .dien-filter__submit,body .report-form__submit,body .my-reports__code-btn,body .report-success__track,
+body .tra-cuu-btn,body .hoso-search__btn,body .btn-primary{
+  border:0;border-radius:18px;min-height:50px;font-weight:700;font-size:14.5px;font-family:inherit;color:#fff;
+  background:linear-gradient(160deg,#0F4C93,#1F7FD0);box-shadow:0 12px 22px -10px rgba(22,102,176,.8);
+}
+body .report-form__location-btn,body .report-success__again{
+  border:0;border-radius:16px;background:#fff;color:#1666B0;font-weight:700;font-family:inherit;box-shadow:inset 0 0 0 1.5px #BCD5EE;
+}
+body .report-form__add-image{border:2px dashed #BCD5EE;border-radius:18px;background:#F2F7FC;color:#1666B0}
+body .report-form__image-item{border-radius:18px;overflow:hidden}
+body .report-form__error{border-radius:14px;background:#FCE6DF;color:#B8412A;font-weight:600}
+body .report-success__banner{border-radius:24px;background:linear-gradient(160deg,#0F4C93,#1F7FD0);color:#fff}
+
+/* ---------- Tab, chip lọc ---------- */
+body .tabs-underline{border:0;background:#fff;border-radius:20px;padding:4px;box-shadow:0 12px 26px -20px rgba(10,47,94,.6);gap:4px}
+body .tabs-underline button{border:0;margin:0;border-radius:16px;min-height:44px;color:#536C84;font-weight:700;font-family:inherit}
+body .tabs-underline button.is-active{color:#fff;background:linear-gradient(160deg,#0F4C93,#1F7FD0);box-shadow:0 8px 16px -8px rgba(22,102,176,.8)}
+body .my-reports__tabs{background:#fff;border-radius:20px;padding:4px;box-shadow:0 12px 26px -20px rgba(10,47,94,.6);gap:4px;border:0}
+body .my-reports__tab{border:0;border-radius:16px;min-height:44px;font-weight:700;color:#536C84;font-family:inherit}
+body .my-reports__tab--active{color:#fff;background:linear-gradient(160deg,#0F4C93,#1F7FD0)}
+body .category-tabs button{border:0;border-radius:99px;min-height:40px;padding:0 16px;background:#fff;color:#1666B0;font-weight:700;font-family:inherit;box-shadow:0 6px 16px -10px rgba(10,47,94,.5)}
+body .category-tabs button.is-active{color:#fff;background:linear-gradient(160deg,#0F4C93,#1F7FD0)}
+body .lookup-empty,body .my-reports__state{color:#536C84;font-size:14px;padding:32px 16px}
+body .my-reports__state--error{color:#B8412A}
+body .my-reports__badge{border-radius:99px;font-weight:700}
+
+/* ---------- Tin tức (trang Tin tức đầy đủ) ---------- */
+body .news-list{padding:16px;display:flex;flex-direction:column;gap:12px}
+body .news-card--featured{border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 20px 36px -26px rgba(10,47,94,.5)}
+body .news-card__tag{color:#1459A8;background:#DFEBF9;border-radius:99px;font-weight:700}
+
+/* ---------- Trợ lý số ---------- */
+body .assistant__bubble{border-radius:20px;background:#fff;box-shadow:0 12px 24px -18px rgba(10,47,94,.5)}
+body .assistant__title{font-weight:800}
+
+/* ---------- Văn hóa / Du lịch ---------- */
+body .culture-spot-btn{border-radius:18px;background:#fff;box-shadow:0 12px 24px -18px rgba(10,47,94,.5);border:0}
+body .culture-spots-container{border-radius:24px;background:linear-gradient(150deg,#0A2F5E,#1666B0)}
+body .tourism-hl-card{overflow:hidden}
+
+/* ---- Bổ sung: nút/tab riêng của từng trang ---- */
+body .zaui-page .tabs-underline button.is-active,body .zaui-page .tabs-underline button.is-active *{color:#fff}
+body .zaui-page .tabs-underline button.is-active{background:linear-gradient(160deg,#0F4C93,#1F7FD0);border-bottom-color:transparent}
+body .trocap-search__submit,body .lookup-form__submit,body .trocap-empty__btn,body .assistant__send{
+  border:0;border-radius:18px;min-height:50px;font-weight:700;font-family:inherit;color:#fff;
+  background:linear-gradient(160deg,#0F4C93,#1F7FD0);box-shadow:0 12px 22px -10px rgba(22,102,176,.8);
+}
+body .assistant__send{min-height:44px;width:44px;border-radius:50%;padding:0}
+body .lookup-form input,body .trocap-search select,body .lookup-form select{
+  border:1.5px solid #CFE0F2;border-radius:16px;background:#F7FAFD;color:#0B2540;min-height:48px;padding:0 14px;
+  font-family:inherit;font-size:14px;font-weight:600;outline:none;box-sizing:border-box;
+}
+body .trocap-search,body .lookup-form{background:#fff;border-radius:22px;padding:14px;box-shadow:0 18px 32px -26px rgba(10,47,94,.55)}
+body .trocap-chips__item.is-active{background:linear-gradient(160deg,#0F4C93,#1F7FD0);color:#fff}
+body .assistant__suggestion{border:0;border-radius:18px;background:#fff;box-shadow:0 12px 24px -18px rgba(10,47,94,.5);font-family:inherit}
+body .assistant__input-bar{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body .report-form__hint{display:block;margin-top:6px;font-size:12px;font-weight:600;color:#18633F}

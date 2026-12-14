@@ -1,0 +1,15 @@
+import React from "react";
+
+// Cảnh Núi · Sông · Lúa của hero (từ bản thiết kế) — SVG thuần, mây trôi và
+// dòng sông chảy bằng CSS (ns.css). `small` dùng cho trang Dịch vụ / Liên hệ.
+export const HeroScene = () => (
+  <svg className="ns-scene" viewBox="0 0 430 150" style={{ height: 150 }} aria-hidden="true">
+    <path d="M205 150 L305 22 L405 150Z" fill="#0E4A92"/><path d="M305 22 L352 150 L405 150Z" fill="#1A66B8"/><path d="M226 134 L302 36M246 142 L304 64" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeOpacity=".85"/><path d="M100 150 L182 62 L270 150Z" fill="#1458A8"/><path d="M182 62 L222 150 L270 150Z" fill="#2272C6"/><path d="M118 140 L180 74" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeOpacity=".8"/><path d="M10 150 L76 90 L146 150Z" fill="#1D6DBD"/><path d="M76 90 L108 150 L146 150Z" fill="#2E86D6"/><g className="ns-r1" fill="#fff"><ellipse cx="96" cy="132" rx="38" ry="9"/><circle cx="76" cy="126" r="9"/><circle cx="98" cy="121" r="12"/><circle cx="118" cy="128" r="8"/><ellipse cx="262" cy="137" rx="30" ry="7"/><circle cx="252" cy="132" r="7"/><circle cx="270" cy="129" r="9"/></g><path d="M0 122 Q100 108 215 118 T430 110 V150 H0Z" fill="#D2D43F"/><path d="M0 132 Q110 118 225 128 T430 121 V150 H0Z" fill="#AFC23B"/><path d="M0 141 Q120 128 235 137 T430 131 V150 H0Z" fill="#8DA836"/><path d="M338 114 C300 124 262 122 248 134 S270 146 250 152" fill="none" stroke="#29A8DE" strokeWidth="8" strokeLinecap="round"/><path className="ns-rv" d="M338 114 C300 124 262 122 248 134 S270 146 250 152" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round"/><path d="M0 146 Q110 136 220 144 T430 140 V150 H0Z" fill="#EEF4FA"/>
+  </svg>
+);
+
+export const HeroSceneSmall = () => (
+  <svg className="ns-scene" viewBox="0 0 430 80" style={{ height: 80 }} aria-hidden="true">
+    <path d="M70 80 L125 28 L190 80Z" fill="#1458A8"/><path d="M125 28 L158 80 L190 80Z" fill="#2272C6"/><path d="M165 80 L245 8 L330 80Z" fill="#0E4A92"/><path d="M245 8 L285 80 L330 80Z" fill="#1A66B8"/><path d="M186 72 L243 20" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeOpacity=".85"/><path d="M300 80 L360 38 L430 80Z" fill="#1D6DBD"/><g className="ns-r1" fill="#fff"><ellipse cx="120" cy="66" rx="30" ry="6"/><circle cx="108" cy="62" r="6"/><circle cx="126" cy="59" r="8"/><ellipse cx="300" cy="68" rx="24" ry="5"/><circle cx="294" cy="64" r="5"/><circle cx="308" cy="62" r="7"/></g><path d="M0 56 Q100 46 215 54 T430 48 V80 H0Z" fill="#D2D43F"/><path d="M0 64 Q110 54 225 62 T430 57 V80 H0Z" fill="#AFC23B"/><path d="M0 72 Q120 62 235 70 T430 65 V80 H0Z" fill="#8DA836"/><path d="M340 52 C310 58 280 58 270 66 S286 76 272 82" fill="none" stroke="#29A8DE" strokeWidth="5" strokeLinecap="round"/><path className="ns-rv" d="M340 52 C310 58 280 58 270 66 S286 76 272 82" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="1.6" strokeLinecap="round"/><path d="M0 76 Q110 68 220 74 T430 70 V80 H0Z" fill="#EEF4FA"/>
+  </svg>
+);

@@ -1,0 +1,16 @@
+{
+  "app": {
+    "title": "Bến Hiên Số",
+    "headerTitle": "Bến Hiên Số",
+    "headerColor": "#1a73e8",
+    "textColor": "white",
+    "leftButton": "none",
+    "statusBar": "normal",
+    "actionBarHidden": false,
+    "hideAndroidBottomNavigationBar": true,
+    "hideIOSSafeAreaBottom": true
+  },
+  "listCSS": [],
+  "listSyncJS": [],
+  "listAsyncJS": []
+}

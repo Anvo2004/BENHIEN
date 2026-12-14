@@ -1,0 +1,299 @@
+const cheerio = require("cheerio");
+const config = require("../config");
+const News = require("../models/News");
+const { uploadFromBuffer } = require("../utils/cloudinary");
+
+// ============================================================
+// Cào tin tức từ cổng TTĐT xã Bến Hiên (config.newsSourceUrl = origin, vd.
+// https://benhien.danang.gov.vn) → Mongo News.
+//
+// Cổng chạy CMS14 (DNN). Trang danh sách chuyên mục (vd. /tin-tuc-su-kien,
+// /tin-tuc-su-kien/chinh-tri) liệt kê mỗi tin trong <div class="tinchinh">:
+//   a.tieudetin[href=.../chi-tiet-tin/group/<g>/nid/<nid>/<slug>]  (tiêu đề)
+//   img.anhminhhoa[src=/CMS14/pic/thumb/...]                        (ảnh)
+//   span[id$=lbl_NoiDungGioiThieu]                                  (tóm tắt)
+// Danh sách KHÔNG có ngày đăng riêng (p.ngaynguoiluot rỗng) → ngày lấy best-effort
+// từ tóm tắt, không có thì để trống. Ảnh thumb trả đúng Content-Type nên nhúng
+// thẳng URL tuyệt đối, không cần re-host.
+// ============================================================
+
+const UA = "Mozilla/5.0 (compatible; BenHienMiniAppBot/1.0)";
+
+// Các chuyên mục sẽ cào (path : nhãn). Chuyên mục cụ thể đặt TRƯỚC, mục tổng
+// "tin-tuc-su-kien" đặt CUỐI để tin nào trùng nid thì giữ nhãn cụ thể.
+// Đường dẫn lấy từ menu thật của cổng (kiểm tra 2026-09-29 ở Nông Sơn; cổng Bến Hiên
+// cùng CMS14, 2026-12-12: 8 mục tin-tuc-su-kien/* đều có tin, 4 mục đat-va-nguoi/* còn trống).
+const CATEGORIES = [
+  ["tin-tuc-su-kien/chinh-tri", "Chính trị"],
+  ["tin-tuc-su-kien/kinh-te-xa-hoi", "Kinh tế - Xã hội"],
+  ["tin-tuc-su-kien/van-hoa-xa-hoi-va-moi-truong", "Văn hóa - Xã hội"],
+  ["tin-tuc-su-kien/chuyen-đoi-so", "Chuyển đổi số"],
+  ["tin-tuc-su-kien/cai-cach-hanh-chinh", "Cải cách hành chính"],
+  ["tin-tuc-su-kien/an-ninh-quoc-phong", "Quốc phòng - AN"],
+  ["tin-tuc-su-kien/nong-thon-moi", "Nông thôn mới"],
+  ["tin-tuc-su-kien/hoat-đong-khoi-đang-mat-tran", "Mặt trận - Đoàn thể"],
+  // Mục "Đất và người" (văn hóa - du lịch): hiện phần lớn còn trống, cào để tự có tin khi xã đăng.
+  ["đat-va-nguoi/di-tich-danh-nhan", "Di tích"],
+  ["đat-va-nguoi/danh-lam-thang-canh", "Danh lam"],
+  ["đat-va-nguoi/du-lich", "Du lịch"],
+  ["đat-va-nguoi/lang-nghe-le-hoi", "Làng nghề - Lễ hội"],
+  ["tin-tuc-su-kien", "Tin tức"],
+];
+
+function isConfigured() {
+  return Boolean(config.newsSourceUrl);
+}
+
+function toAbsoluteUrl(src, base) {
+  if (!src) return "";
+  try {
+    return new URL(src, base).href.replace(/^http:\/\//i, "https://");
+  } catch {
+    return "";
+  }
+}
+
+// "ngày 28/9/2026" / "28/9/2026" trong tóm tắt → dd/MM/yyyy; không có thì "".
+// Tóm tắt hay nhắc mốc lịch sử ("kỷ niệm 37 năm ngày thành lập 6/12/1989") — chỉ nhận
+// ngày hợp lệ trong 2 năm gần đây, không ở tương lai, để không hiện tin "đăng năm 1989".
+const MAX_NEWS_AGE_MS = 2 * 365 * 24 * 60 * 60 * 1000;
+const FUTURE_SLACK_MS = 2 * 24 * 60 * 60 * 1000;
+function extractDate(summary) {
+  const now = Date.now();
+  for (const m of summary.matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)) {
+    const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const t = new Date(y, mo - 1, d);
+    if (t.getDate() !== d || t.getMonth() !== mo - 1) continue; // 31/2, 13/13...
+    if (t.getTime() > now + FUTURE_SLACK_MS || t.getTime() < now - MAX_NEWS_AGE_MS) continue;
+    return `${String(d).padStart(2, "0")}/${String(mo).padStart(2, "0")}/${y}`;
+  }
+  return "";
+}
+
+async function fetchCategory(origin, path, tag) {
+  const url = `${origin}/${encodeURI(path)}`;
+  const res = await fetch(url, { headers: { "User-Agent": UA } });
+  if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
+  const $ = cheerio.load(await res.text());
+  const items = [];
+
+  $("div.tinchinh").each((_, el) => {
+    const $el = $(el);
+    const a = $el.find("a.tieudetin").first();
+    const href = a.attr("href") || "";
+    const nidMatch = href.match(/nid\/(\d+)/);
+    if (!nidMatch) return;
+    const title = (a.text() || a.attr("title") || "").replace(/\s+/g, " ").trim();
+    if (!title) return;
+    const summary = $el.find("span[id$=lbl_NoiDungGioiThieu]").first().text().replace(/\s+/g, " ").trim();
+    items.push({
+      nid: Number(nidMatch[1]),
+      title,
+      summary,
+      date: extractDate(summary),
+      tag,
+      link: toAbsoluteUrl(href, origin),
+      imageUrl: toAbsoluteUrl($el.find("img.anhminhhoa").first().attr("src"), origin),
+    });
+  });
+  return items;
+}
+
+// Trả [{ nid, title, summary, date, tag, link, imageUrl }], đã khử trùng theo nid.
+// Lỗi 1 chuyên mục không làm hỏng cả lượt cào.
+async function fetchListing() {
+  const origin = new URL(config.newsSourceUrl).origin;
+  const seen = new Set();
+  const items = [];
+  for (const [path, tag] of CATEGORIES) {
+    try {
+      for (const it of await fetchCategory(origin, path, tag)) {
+        if (seen.has(it.nid)) continue;
+        seen.add(it.nid);
+        items.push(it);
+      }
+    } catch (err) {
+      console.warn(`[News] Bỏ qua chuyên mục ${path}: ${err.message}`);
+    }
+  }
+  return items;
+}
+
+// Ảnh thumb của cổng CMS14 bị trình duyệt/WebView chặn khi nhúng thẳng từ domain khác
+// (net::ERR_BLOCKED_BY_ORB — đã kiểm tra trên Chrome, Nông Sơn 2026-10-05, giống ghi
+// chú ở Thăng Điền). Nên tải về và phát từ domain API của mình: Cloudinary nếu có cấu
+// hình, không thì ghi ra Backend/public/images/benhien-news (xem utils/cloudinary.js).
+const IMG_MAX_BYTES = 4 * 1024 * 1024;
+const isSourceImage = (u) => /benhien\.danang\.gov\.vn/i.test(u || "");
+
+async function rehostImage(srcUrl) {
+  try {
+    const res = await fetch(srcUrl, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return "";
+    if (/text\/html/i.test(res.headers.get("content-type") || "")) return "";
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length || buffer.length > IMG_MAX_BYTES) return "";
+    const result = await uploadFromBuffer(buffer, "benhien-news");
+    return result.secure_url || "";
+  } catch (err) {
+    console.warn(`[News] Bỏ qua ảnh lỗi ${srcUrl}: ${err.message}`);
+    return "";
+  }
+}
+
+// Upsert theo nid — tin mới tạo mới, tin đã có cập nhật lại text/ảnh (ảnh nhúng
+// thẳng từ nguồn, không lưu file riêng nên cứ ghi đè theo bản mới nhất).
+async function syncNews() {
+  if (!isConfigured()) {
+    console.log("[News] Bỏ qua đồng bộ: NEWS_SOURCE_URL chưa được cấu hình");
+    return 0;
+  }
+  const items = await fetchListing();
+  let created = 0;
+  for (const it of items) {
+    const existing = await News.findOne({ nid: it.nid }).select("_id imageUrl").lean();
+    if (existing) {
+      const set = { title: it.title, summary: it.summary, date: it.date, tag: it.tag, link: it.link };
+      // Tin cũ còn trỏ ảnh về cổng xã (bị chặn) → tải về một lần; đã host rồi thì giữ nguyên.
+      if (!existing.imageUrl || isSourceImage(existing.imageUrl)) {
+        const hosted = it.imageUrl ? await rehostImage(it.imageUrl) : "";
+        if (hosted) set.imageUrl = hosted;
+      }
+      await News.updateOne({ nid: it.nid }, { $set: set });
+      continue;
+    }
+    const imageUrl = it.imageUrl ? await rehostImage(it.imageUrl) : "";
+    await News.create({
+      nid: it.nid,
+      title: it.title,
+      summary: it.summary,
+      date: it.date,
+      tag: it.tag,
+      source: "UBND xã Bến Hiên",
+      link: it.link,
+      imageUrl,
+      scrapedAt: new Date(),
+    });
+    created++;
+  }
+  console.log(`[News] Đồng bộ ${items.length} tin (mới: ${created})`);
+  return created;
+}
+
+// ===== Nội dung đầy đủ 1 tin (trang chi tiết) — dùng để tạo bài viết OA đầy đủ =====
+// Trang chi tiết portal VNPT: .ArticleDetailControl > .ArticleHeader (tiêu đề),
+// .ArticleSummary (sapo), .ArticleContent (thân bài: <p> xen <div><img>, bảng,
+// danh sách). Duyệt thân bài ĐÚNG THỨ TỰ, gom đoạn văn liên tiếp thành 1 khối
+// chữ, mỗi ảnh 1 khối ảnh; bảng thành từng dòng "ô | ô". Đã chạy thử trên 7
+// bài thật của tralien.danang.gov.vn (tin thường, bài dài, danh sách ứng cử có ảnh).
+// TODO (Bến Hiên): trang chi tiết CMS14 của benhien.danang.gov.vn khác cấu trúc →
+// hàm này trả [] và bài OA tự lùi về bản tóm tắt (thẻ mở trang tin gốc). Viết
+// parser CMS14 cùng lúc với parser danh sách tin (xem TODO đầu file).
+const DETAIL_BLOCK_TAGS = new Set([
+  "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "blockquote",
+  "figure", "figcaption", "section", "article", "table", "thead", "tbody", "tr",
+]);
+// Nội dung bài OA không thể hiện được: file đính kèm (tin "V/v tin bão..." chỉ có
+// PDF nhúng + nút "Tải về") và khung nhúng (iframe/video).
+const DETAIL_FILE_RE = /\.(pdf|docx?|xlsx?|pptx?|zip|rar)(?:[?#]|$)/i;
+const DETAIL_EMBED_TAGS = new Set(["iframe", "embed", "object", "video", "audio"]);
+
+// → [{ type: "text", paragraphs: [...] } | { type: "image", url } | { type: "file", url }]
+// — sapo (nếu có) là đoạn đầu; "file" = tài liệu đính kèm/khung nhúng.
+function parseNewsDetail(html, pageUrl) {
+  const $ = cheerio.load(html);
+  const root = $(".ArticleDetailControl .ArticleContent").first().length
+    ? $(".ArticleDetailControl .ArticleContent").first()
+    : $(".ArticleContent").first();
+  const sapo = $(".ArticleSummary").first().text().replace(/\s+/g, " ").trim();
+
+  const blocks = sapo ? [{ type: "text", paragraphs: [sapo] }] : [];
+  let para = "";
+  const flush = () => {
+    const text = para.replace(/\s+/g, " ").trim();
+    para = "";
+    if (!text) return;
+    const last = blocks[blocks.length - 1];
+    if (last && last.type === "text") last.paragraphs.push(text);
+    else blocks.push({ type: "text", paragraphs: [text] });
+  };
+  const walk = (node) => {
+    if (node.type === "text") {
+      para += node.data;
+      return;
+    }
+    if (node.type !== "tag" || node.name === "script" || node.name === "style") return;
+    if (node.name === "img") {
+      const src = $(node).attr("src") || $(node).attr("data-src") || "";
+      // new URL().href giữ nguyên %XX sẵn có, chỉ mã hoá dấu cách/chữ có dấu trong src.
+      const url = src ? toAbsoluteUrl(src, pageUrl) : "";
+      if (url) {
+        flush();
+        blocks.push({ type: "image", url });
+      }
+      return;
+    }
+    const fileUrl =
+      node.name === "a" && DETAIL_FILE_RE.test($(node).attr("href") || "")
+        ? $(node).attr("href")
+        : DETAIL_EMBED_TAGS.has(node.name)
+          ? $(node).attr("src") || $(node).attr("data") || $(node).find("source").attr("src") || ""
+          : null;
+    if (fileUrl !== null) {
+      // Bỏ chữ của link tải ("Tải về") — thay bằng khối file; cùng 1 file (link +
+      // khung xem PDF) chỉ giữ 1 lần.
+      const url = fileUrl ? toAbsoluteUrl(fileUrl, pageUrl) : "";
+      if (url && !blocks.some((b) => b.type === "file" && b.url === url)) {
+        flush();
+        blocks.push({ type: "file", url });
+      }
+      return;
+    }
+    if (node.name === "br") return flush();
+    if (node.name === "td" || node.name === "th") {
+      for (const child of node.children || []) walk(child);
+      para += " | ";
+      return;
+    }
+    const isBlock = DETAIL_BLOCK_TAGS.has(node.name);
+    if (isBlock) flush();
+    for (const child of node.children || []) walk(child);
+    if (node.name === "tr") para = para.replace(/\s*\|\s*$/, "");
+    if (isBlock) flush();
+  };
+  root.contents().each((_, node) => walk(node));
+  flush();
+  return blocks;
+}
+
+async function fetchNewsDetail(link) {
+  const res = await fetch(link, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`Không tải được trang chi tiết: HTTP ${res.status}`);
+  return parseNewsDetail(await res.text(), link);
+}
+
+// Tin mới nhất — sắp theo nid giảm dần (id bài lớn hơn ~ bài mới hơn).
+async function listNews(limit = 20) {
+  return News.find().sort({ nid: -1 }).limit(limit).lean();
+}
+
+function startAutoSync() {
+  const cron = require("node-cron");
+  syncNews().catch((e) => console.error("[News] Sync lần đầu lỗi:", e.message));
+  cron.schedule("30 5,11,17 * * *", () => {
+    syncNews().catch((e) => console.error("[News] Sync định kỳ lỗi:", e.message));
+  });
+  console.log("[News] Đã bật tự động cào tin tức (3 lần/ngày)");
+}
+
+module.exports = {
+  fetchListing,
+  syncNews,
+  listNews,
+  startAutoSync,
+  isConfigured,
+  parseNewsDetail,
+  fetchNewsDetail,
+  rehostImage,
+  isSourceImage,
+};
