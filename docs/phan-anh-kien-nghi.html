@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phản ánh – Kiến nghị | Bến Hiên Số</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --amber:#FFAE1F;      /* nền phần đầu */
+    --orange:#FF8A00;     /* nút chính, ô đang chọn */
+    --orange-deep:#C2410C;/* icon, dấu * */
+    --orange-text:#9A3412;
+    --ink:#2A1A0A;        /* chữ chính */
+    --ink-soft:#4A3218;
+    --muted:#7A6550;      /* chữ phụ, placeholder */
+    --bg:#FFF7EC;         /* nền trang */
+    --card:#FFFFFF;
+    --line:#F3E3CC;
+    --field:#FFFCF7;
+    --field-line:#EADBC4;
+    --tint:#FFF0D9;
+    --nav-icon:#1F3A68;
+    --nav-text:#2B2F3A;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{background:var(--bg);font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+  input:focus,textarea:focus{outline:none;border-color:var(--orange)!important;box-shadow:0 0 0 3px rgba(255,138,0,.22)}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--orange-deep);outline-offset:2px}
+
+  .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);padding-bottom:140px}
+
+  /* ===== Phần đầu ===== */
+  .hero{position:relative;overflow:hidden;background:var(--amber);padding:4px 16px 48px;display:flex;flex-direction:column;gap:14px}
+  .hero > *{position:relative}
+  .hero .deco{position:absolute}
+  .topbar{height:52px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .capsule{display:flex;align-items:center;height:36px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(42,26,10,.14)}
+  .capsule button{width:46px;height:36px;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+  .capsule .sep{width:1px;height:18px;background:rgba(42,26,10,.2)}
+  .hero-row{display:flex;align-items:center;justify-content:space-between}
+  .icon-btn{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+  .pill-btn{height:44px;padding:0 16px;border-radius:999px;border:0;background:#fff;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+  .hero h1{margin:0;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.5px}
+  .hero p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink-soft);max-width:300px}
+
+  /* ===== Thẻ nội dung ===== */
+  main{position:relative;z-index:1;margin-top:-28px;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--card);border-radius:22px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 20px rgba(160,90,10,.08)}
+  .card-head{display:flex;align-items:center;gap:10px}
+  .step{width:26px;height:26px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .card-head h2{margin:0;flex:1;font-size:16px;font-weight:700}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* Lĩnh vực */
+  .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cat{position:relative;min-height:104px;padding:12px 6px;border-radius:16px;border:1.5px solid #F0E2CE;background:var(--field);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .cat .ic{width:40px;height:40px;border-radius:12px;background:var(--tint);display:flex;align-items:center;justify-content:center;color:var(--orange-deep)}
+  .cat span{font-size:13px;font-weight:500;line-height:1.3;text-align:center}
+  .cat .tick{display:none;position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:999px;background:var(--orange-deep);align-items:center;justify-content:center}
+  .cat[aria-checked="true"]{border:2px solid var(--orange);background:#FFF1DC}
+  .cat[aria-checked="true"] .ic{background:var(--orange);color:var(--ink)}
+  .cat[aria-checked="true"] span{font-weight:700}
+  .cat[aria-checked="true"] .tick{display:flex}
+
+  /* Trường nhập */
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field label{font-size:14px;font-weight:600}
+  .field label .opt{font-weight:400;color:var(--muted)}
+  .req{color:var(--orange-deep)}
+  .input-wrap{position:relative}
+  .input-wrap svg{position:absolute;left:14px;top:16px;color:var(--orange-deep)}
+  .input{width:100%;height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--field-line);background:var(--field);font-family:inherit;font-size:15px;color:var(--ink)}
+  .input-wrap .input{padding-left:44px}
+  textarea.input{height:132px;padding:14px;line-height:1.5;resize:vertical}
+  .note{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;color:var(--muted)}
+  .error{display:none;font-size:12px;color:#B91C1C}
+  .field.invalid .input{border-color:#DC2626}
+  .field.invalid .error{display:block}
+
+  /* Vị trí */
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--tint)}
+  .seg button{height:44px;border:0;border-radius:11px;background:transparent;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;color:#5A4330}
+  .seg button[aria-selected="true"]{background:#fff;box-shadow:0 2px 6px rgba(160,90,10,.15);font-weight:700;color:var(--ink)}
+  .seg button[aria-selected="true"] svg{color:var(--orange-deep)}
+  .loc-box{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1.5px dashed #F2C58A;background:#FFFAF2}
+  .loc-ic{width:44px;height:44px;flex:none;border-radius:999px;background:#FFE3B8;display:flex;align-items:center;justify-content:center;color:var(--orange-deep)}
+  .loc-text{flex:1;min-width:0}
+  .loc-text b{display:block;font-size:14px;font-weight:600}
+  .loc-text small{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:2px}
+  .dark-btn{height:44px;padding:0 14px;flex:none;border-radius:12px;border:0;background:var(--ink);color:#fff!important;font-size:13px;font-weight:700}
+  .divider{height:1px;background:var(--line)}
+  .row-between{display:flex;align-items:center;justify-content:space-between}
+  .count{font-size:12px;font-weight:600;color:var(--orange-text);background:var(--tint);padding:3px 10px;border-radius:999px}
+  .photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .slot{aspect-ratio:1/1;border-radius:14px;border:1.5px dashed #EED7B6;background:var(--field);position:relative;overflow:hidden}
+  .slot img{width:100%;height:100%;object-fit:cover;display:block}
+  .slot .rm{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:999px;border:0;background:rgba(42,26,10,.75);color:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .add-photo{aspect-ratio:1/1;border-radius:14px;border:0;background:var(--orange);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .add-photo span{font-size:10px;font-weight:700}
+  .add-photo:disabled{opacity:.45;cursor:not-allowed}
+
+  .submit{margin-top:6px;height:58px;border-radius:18px;border:0;background:var(--orange);box-shadow:0 8px 18px rgba(255,138,0,.35);display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:800}
+
+  /* ===== Thanh điều hướng (kiểu cũ) ===== */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+  .tabbar-inner{pointer-events:auto;max-width:452px;margin:0 auto;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:12px 4px;border-radius:30px;background:#fff;box-shadow:0 -4px 24px rgba(30,40,70,.10)}
+  .tab{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;text-decoration:none;color:var(--nav-text);font-family:system-ui,sans-serif;font-size:13px}
+  .tab svg{color:var(--nav-icon)}
+  .tab.center{position:relative;color:#B45309;font-weight:700}
+  .tab.center .fab{position:absolute;left:50%;top:-62px;margin-left:-44px;width:88px;height:88px;border-radius:999px;border:6px solid #fff;background:#FFB61E;box-shadow:0 8px 18px rgba(240,140,0,.35);display:flex;align-items:center;justify-content:center}
+
+  /* Thông báo */
+  .toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <svg class="deco" aria-hidden="true" width="260" height="260" viewBox="0 0 260 260" style="right:-90px;top:-70px"><circle cx="130" cy="130" r="128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="130" cy="130" r="92" fill="#fff" fill-opacity=".16"/></svg>
+    <svg class="deco" aria-hidden="true" width="140" height="140" viewBox="0 0 140 140" style="left:-50px;bottom:-60px"><circle cx="70" cy="70" r="68" fill="#FF8A00" fill-opacity=".35"/></svg>
+
+    <div class="topbar">
+      <div class="brand">Bến Hiên Số</div>
+      <div class="capsule">
+        <button type="button" aria-label="Thêm tuỳ chọn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+        <div class="sep"></div>
+        <button type="button" aria-label="Đóng"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="hero-row">
+      <button type="button" class="icon-btn" aria-label="Quay lại" onclick="history.back()"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="pill-btn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Phản ánh của tôi</button>
+    </div>
+
+    <div>
+      <h1>Phản ánh – Kiến nghị</h1>
+      <p>Chia sẻ vấn đề bạn gặp phải để được tiếp nhận và xử lý.</p>
+    </div>
+  </header>
+
+  <main>
+    <form id="form" novalidate style="display:contents">
+
+      <!-- 1. Lĩnh vực -->
+      <section class="card">
+        <div class="card-head"><div class="step">1</div><h2>Bạn phản ánh về lĩnh vực nào?</h2></div>
+        <div class="cats" role="radiogroup" aria-label="Lĩnh vực" id="cats"></div>
+      </section>
+
+      <!-- 2. Nội dung -->
+      <section class="card">
+        <div class="card-head"><div class="step">2</div><h2>Nội dung phản ánh</h2></div>
+        <div class="field">
+          <label for="f-title">Tiêu đề <span class="opt">(không bắt buộc)</span></label>
+          <div class="input-wrap">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+            <input id="f-title" name="title" class="input" type="text" placeholder="VD: Đèn đường hỏng tại thôn…">
+          </div>
+        </div>
+        <div class="field" id="fld-body">
+          <label for="f-body">Mô tả chi tiết <span class="req">*</span></label>
+          <textarea id="f-body" name="content" class="input" rows="5" placeholder="Điều gì đang xảy ra? Từ khi nào? Ảnh hưởng đến ai?"></textarea>
+          <div class="error">Vui lòng nhập nội dung phản ánh.</div>
+          <div class="note"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Mô tả càng rõ, phản ánh càng được xử lý nhanh.</div>
+        </div>
+      </section>
+
+      <!-- 3. Vị trí & hình ảnh -->
+      <section class="card">
+        <div class="card-head"><div class="step">3</div><h2>Vị trí &amp; hình ảnh</h2><div class="hint">Không bắt buộc</div></div>
+
+        <div class="seg" role="tablist" aria-label="Cách nhập địa chỉ">
+          <button type="button" role="tab" aria-selected="true" data-mode="auto"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>Vị trí hiện tại</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="manual"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Tự nhập</button>
+        </div>
+
+        <div id="pane-auto" class="loc-box">
+          <div class="loc-ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+          <div class="loc-text"><b id="loc-title">Chưa có vị trí</b><small id="loc-sub">Ghim nơi xảy ra sự việc</small></div>
+          <button type="button" class="dark-btn" id="btn-locate">Lấy vị trí</button>
+        </div>
+        <div id="pane-manual" class="field" hidden>
+          <label for="f-addr">Địa chỉ</label>
+          <input id="f-addr" name="address" class="input" type="text" placeholder="Số nhà, đường, thôn/ấp…">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row-between">
+          <div style="font-size:14px;font-weight:600">Hình ảnh minh hoạ</div>
+          <div class="count" id="photo-count">0/5 ảnh</div>
+        </div>
+        <div class="photos" id="photos"></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+      </section>
+
+      <!-- 4. Liên hệ -->
+      <section class="card">
+        <div class="card-head"><div class="step">4</div><h2>Thông tin liên hệ</h2></div>
+        <div class="field" id="fld-phone">
+          <label for="f-phone">Số điện thoại <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            <input id="f-phone" name="phone" class="input" type="tel" inputmode="tel" placeholder="0912 345 678" style="letter-spacing:.3px">
+          </div>
+          <div class="error">Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).</div>
+          <div class="note">Dùng để thông báo kết quả xử lý cho bạn.</div>
+        </div>
+      </section>
+
+      <button type="submit" class="submit">Gửi phản ánh<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg></button>
+    </form>
+  </main>
+</div>
+
+<!-- Thanh điều hướng 5 tab -->
+<nav class="tabbar" aria-label="Điều hướng chính">
+  <div class="tabbar-inner">
+    <a href="#" class="tab"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-5h4v5"/></svg>Trang chủ</a>
+    <a href="#" class="tab"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>Dịch vụ</a>
+    <a href="#" class="tab center" aria-current="page">
+      <span class="fab" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 48 48"><path d="M33.5 17.5c2.6 1.8 4 4 4 6.5s-1.4 4.7-4 6.5" fill="none" stroke="#2F7FD0" stroke-width="3" stroke-linecap="round"/><path d="M38 12.5c4 3 6 7 6 11.5s-2 8.5-6 11.5" fill="none" stroke="#2F7FD0" stroke-width="3" stroke-linecap="round"/><path d="M13 29l3.5 9.5h4.5L18.5 29z" fill="#8A94A6"/><rect x="5" y="18.5" width="7" height="11" rx="2.5" fill="#5B6475"/><path d="M11 19.5L27 11v26l-16-8.5z" fill="#E8452C"/><ellipse cx="27" cy="24" rx="3.2" ry="13" fill="#C2301B"/><ellipse cx="27.6" cy="24" rx="1.6" ry="8.5" fill="#FFD9A8"/></svg></span>
+      Phản ánh
+    </a>
+    <a href="#" class="tab"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Liên hệ</a>
+    <a href="#" class="tab"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Công dân</a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Danh sách lĩnh vực: sửa theo danh mục thật của xã ---------- */
+  var CATEGORIES = [
+    { id: 'road',     label: 'Giao thông',         d: 'M4 21L8 3M20 21L16 3M12 4v2M12 10v3M12 17v3' },
+    { id: 'light',    label: 'Điện chiếu sáng',    d: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z' },
+    { id: 'env',      label: 'Môi trường',         d: 'M5 19c0-8 5-14 15-15-1 10-7 15-15 15zM5 19l7-7' },
+    { id: 'security', label: 'An ninh trật tự',    d: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4' },
+    { id: 'land',     label: 'Đất đai – Xây dựng', d: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6' },
+    { id: 'other',    label: 'Lĩnh vực khác',      d: 'M12 8v8M8 12h8M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z' }
+  ];
+  var MAX_PHOTOS = 5;
+
+  var state = { category: null, mode: 'auto', coords: null, photos: [] };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- Lĩnh vực ---------- */
+  var catsEl = $('cats');
+  CATEGORIES.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', 'false');
+    b.dataset.id = c.id;
+    b.innerHTML =
+      '<div class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + c.d + '"/></svg></div>' +
+      '<span>' + c.label + '</span>' +
+      '<div class="tick"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>';
+    b.addEventListener('click', function () {
+      state.category = c.id;
+      catsEl.querySelectorAll('.cat').forEach(function (x) {
+        x.setAttribute('aria-checked', String(x.dataset.id === c.id));
+      });
+    });
+    catsEl.appendChild(b);
+  });
+
+  /* ---------- Chế độ địa chỉ ---------- */
+  document.querySelectorAll('.seg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.seg button').forEach(function (x) {
+        x.setAttribute('aria-selected', String(x === btn));
+      });
+      $('pane-auto').hidden = state.mode !== 'auto';
+      $('pane-manual').hidden = state.mode !== 'manual';
+    });
+  });
+
+  $('btn-locate').addEventListener('click', function () {
+    if (!navigator.geolocation) { toast('Thiết bị không hỗ trợ định vị'); return; }
+    $('loc-title').textContent = 'Đang lấy vị trí…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      $('loc-title').textContent = 'Đã ghim vị trí';
+      $('loc-sub').textContent = state.coords.lat.toFixed(5) + ', ' + state.coords.lng.toFixed(5);
+      $('btn-locate').textContent = 'Lấy lại';
+    }, function () {
+      $('loc-title').textContent = 'Chưa có vị trí';
+      toast('Không lấy được vị trí. Hãy cấp quyền hoặc chọn "Tự nhập".');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+
+  /* ---------- Hình ảnh ---------- */
+  var photosEl = $('photos');
+  var fileEl = $('file');
+
+  function renderPhotos() {
+    photosEl.innerHTML = '';
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'add-photo';
+    add.setAttribute('aria-label', 'Thêm ảnh');
+    add.disabled = state.photos.length >= MAX_PHOTOS;
+    add.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Thêm</span>';
+    add.addEventListener('click', function () { fileEl.click(); });
+    photosEl.appendChild(add);
+
+    for (var i = 0; i < MAX_PHOTOS - 1; i++) {
+      var slot = document.createElement('div');
+      slot.className = 'slot';
+      var p = state.photos[i];
+      if (p) {
+        slot.style.borderStyle = 'solid';
+        var img = document.createElement('img');
+        img.src = p.url; img.alt = 'Ảnh ' + (i + 1);
+        var rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×';
+        rm.setAttribute('aria-label', 'Xoá ảnh ' + (i + 1));
+        (function (idx) {
+          rm.addEventListener('click', function () {
+            URL.revokeObjectURL(state.photos[idx].url);
+            state.photos.splice(idx, 1);
+            renderPhotos();
+          });
+        })(i);
+        slot.appendChild(img); slot.appendChild(rm);
+      } else {
+        slot.setAttribute('aria-hidden', 'true');
+      }
+      photosEl.appendChild(slot);
+    }
+    // Ảnh thứ 5 (nếu có) hiển thị thay cho nút Thêm đã bị khoá
+    if (state.photos.length >= MAX_PHOTOS) {
+      add.style.backgroundImage = 'url(' + state.photos[MAX_PHOTOS - 1].url + ')';
+      add.style.backgroundSize = 'cover';
+      add.innerHTML = '';
+      add.disabled = true;
+    }
+    $('photo-count').textContent = state.photos.length + '/' + MAX_PHOTOS + ' ảnh';
+  }
+
+  fileEl.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(fileEl.files || []);
+    var room = MAX_PHOTOS - state.photos.length;
+    if (files.length > room) toast('Chỉ được tối đa ' + MAX_PHOTOS + ' ảnh');
+    files.slice(0, room).forEach(function (f) {
+      state.photos.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    fileEl.value = '';
+    renderPhotos();
+  });
+  renderPhotos();
+
+  /* ---------- Gửi ---------- */
+  function setInvalid(fieldId, bad) { $(fieldId).classList.toggle('invalid', bad); }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var content = $('f-body').value.trim();
+    var phone = $('f-phone').value.replace(/\s+/g, '');
+    var okContent = content.length > 0;
+    var okPhone = /^0\d{9}$/.test(phone);
+    setInvalid('fld-body', !okContent);
+    setInvalid('fld-phone', !okPhone);
+    if (!okContent) { $('f-body').focus(); return; }
+    if (!okPhone) { $('f-phone').focus(); return; }
+
+    var data = new FormData();
+    data.append('category', state.category || '');
+    data.append('title', $('f-title').value.trim());
+    data.append('content', content);
+    data.append('phone', phone);
+    if (state.mode === 'auto' && state.coords) {
+      data.append('lat', state.coords.lat);
+      data.append('lng', state.coords.lng);
+    } else if (state.mode === 'manual') {
+      data.append('address', $('f-addr').value.trim());
+    }
+    state.photos.forEach(function (p) { data.append('images', p.file); });
+
+    // TODO: thay bằng API thật của hệ thống, ví dụ:
+    // fetch('/api/phan-anh', { method: 'POST', body: data }).then(...)
+    console.log('Dữ liệu gửi đi:', Object.fromEntries(data.entries()));
+    toast('Đã gửi phản ánh. Cảm ơn bạn!');
+  });
+
+  ['f-body', 'f-phone'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      $(id === 'f-body' ? 'fld-body' : 'fld-phone').classList.remove('invalid');
+    });
+  });
+})();
+</script>
+</body>
+</html>
