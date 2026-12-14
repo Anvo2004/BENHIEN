@@ -23,14 +23,16 @@ credentials/ID/nội dung đặc thù Nông Sơn đã gỡ bỏ, thay bằng pla
       `Backend/scripts/seed-site-content.js` (`branding.appName`, sau khi seed
       thì sửa qua AdminWeb), trang Điều khoản + `SYSTEM_PROMPT` trong
       `Backend/src/app.js`, `Backend/src/services/assistantService.js`.
-- [ ] Domain production — **DNS đã trỏ 123.30.48.104 (kiểm tra 2026-12-14), CHƯA có SSL**
+- [x] Domain production — DNS 123.30.48.104 + **SSL Let's Encrypt (certbot, 2026-12-14)**
       (https://benhienapi.dxvtech.vn chưa phản hồi) — cài Nginx + certbot cho 3 domain:
       `benhien.dxvtech.vn` (MiniApp web mirror), `benhienapi.dxvtech.vn`
       (Backend), `benhienadmin.dxvtech.vn` (AdminWeb). Nếu khác thì sửa:
       `MiniApp/src/data/api-config.js`, `MiniApp/vite.config.js`
       (`preview.allowedHosts`), `Backend/src/config/index.js` (`publicUrl`),
       `CGY1022_DEFAULT_EMAIL`, `.github/workflows/sync-lich-cup-dien.yml`.
-- [ ] VPS: tạo `/var/www/benhien` (owner `deploy`), PM2 `benhien` (MiniApp) +
+- [x] VPS (deploy 2026-12-14): **Backend cổng 4018, MiniApp cổng 3018**; Nginx site
+      `benhien`, `benhienapi`, `benhienadmin` (AdminWeb root = `Frontend/AdminWeb/www`, KHÔNG
+      phải `dist`); video PCTT đã copy từ Nông Sơn. `/var/www/benhien` (owner `deploy`), PM2 `benhien` (MiniApp) +
       `benhien-backend`, Nginx 3 site. **Chọn cổng còn trống** cho Backend
       (`PORT` trong `Backend/.env`) và MiniApp (`PORT` của `npm run serve`) —
       không trùng cổng các xã đang chạy chung VPS (Thăng Điền, Trà Liên, Nông
@@ -115,3 +117,11 @@ credentials/ID/nội dung đặc thù Nông Sơn đã gỡ bỏ, thay bằng pla
       `LICH_CUP_DIEN_INGEST_SECRET` nếu dùng workflow dự phòng). Kiểm tra
       `.github/workflows/deploy.yml` khớp `/var/www/benhien` + tên PM2 trước lần
       push đầu tiên lên `main`.
+
+## 8. Còn lại sau deploy 2026-12-14
+
+- [ ] GitHub repo `Anvo2004/BENHIEN` đang **công khai** — cân nhắc chuyển private.
+- [ ] Secret GitHub Actions `VPS_HOST`, `VPS_DEPLOY_SSH_KEY` cho repo BENHIEN (chưa có → mỗi lần push, job deploy báo đỏ; deploy tay trên VPS: xem `.github/workflows/deploy.yml`).
+- [ ] Đổi mật khẩu `admin` / `Admin@123` trên https://benhienadmin.dxvtech.vn.
+- [ ] Atlas Network Access: thu hẹp `0.0.0.0/0` về 123.30.48.104 + IP admin.
+- [ ] Đưa MiniApp lên Zalo (`zmp deploy`, cần `ZMP_TOKEN`) và kiểm tra trên điện thoại: gửi phản ánh (tin cảm ơn qua OA), Phản ánh của tôi, quét QR.
