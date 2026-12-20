@@ -18,10 +18,15 @@ const DuLich = require("../src/models/DuLich");
 const VanHoa = require("../src/models/VanHoa");
 const SiteInfo = require("../src/models/SiteInfo");
 
-// TODO: danh sách thôn thật của xã Bến Hiên (kèm tên bí thư/thôn trưởng/mặt
-// trận, số hộ, dân số) — để trống tới khi có danh sách thật, không suy đoán.
+// Danh sách thôn do xã cung cấp (2026-12-20). TODO: bổ sung tên bí thư/thôn
+// trưởng/mặt trận, số hộ, dân số khi có số liệu thật — không suy đoán.
 // Mẫu 1 phần tử: { ten, biThu, thonTruong, matTran, soHo, danSo }
-const VILLAGES = [];
+const VILLAGES = [
+  { ten: "Thôn Mà Cooih" },
+  { ten: "Thôn CutChrun" },
+  { ten: "Thôn Kà Dăng" },
+  { ten: "Thôn Cột Buồm" },
+];
 
 // TODO: số liệu thật của xã Bến Hiên. Để null (không phải 0) để MiniApp hiện
 // "—" thay vì số 0 sai. Gợi ý nguồn: Bản đồ số TP Đà Nẵng (bando.danang.gov.vn,
