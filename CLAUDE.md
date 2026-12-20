@@ -70,12 +70,19 @@ Thêm module mới thì copy đúng 5 điểm chạm này.
   thích trong comment ở `MiniApp/src/app.jsx`.
 - **`Frontend/AdminWeb/.env` (`VITE_API_URL`) được Vite build vào bundle tĩnh
   lúc `npm run build`, không đọc lại lúc chạy.** Trên VPS, file này PHẢI là
-  domain API thật (`https://benhienapi.dxvtech.vn` — DNS đã trỏ
-  123.30.48.104, chưa có SSL), KHÔNG phải `http://localhost:4000` (giá trị đúng cho dev local nhưng
+  domain API thật (`https://benhienapi.dxvtech.vn` — DNS trỏ
+  123.30.48.104, đã có SSL), KHÔNG phải `http://localhost:4000` (giá trị đúng cho dev local nhưng
   sai khi build production — gây lỗi "Đăng nhập thất bại" vì trình duyệt người
   dùng gọi `localhost` của chính máy họ, không phải server). Đổi `.env` xong
   phải `npm run build` lại thì mới có hiệu lực (Nginx serve tĩnh, không có gì
   để restart).
+- **CI/CD** (`.github/workflows/deploy.yml`): mỗi push lên `main` SSH vào VPS
+  bằng user `deploy` (key `benhien-actions-deploy` trong
+  `/home/deploy/.ssh/authorized_keys`; secrets `VPS_HOST`, `VPS_DEPLOY_SSH_KEY`)
+  rồi pull + build + `pm2 restart`. Trước 2026-12-20 mọi run đều fail vì thiếu
+  key này trên VPS — nếu deploy lại fail ở bước SSH, kiểm tra key đó trước.
+  Kiểm tra kết quả run qua API public:
+  `https://api.github.com/repos/Anvo2004/BENHIEN/actions/runs`.
 - **Không bao giờ SFTP/ghi trực tiếp 1 file CODE lên `/var/www/benhien` trên
   VPS trước khi commit nó vào git** (chỉ `.env` — vốn gitignore, không git
   quản lý — mới an toàn để ghi thẳng). Nếu file đó sau này được commit + push,
