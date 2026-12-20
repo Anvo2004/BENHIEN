@@ -146,22 +146,11 @@ body,.ns-root,.ns-sheet{color:#2A1A0A}
 .ns-input:focus{border-color:#FF8A00}
 .ns-opt.ns-on{border-color:#FF8A00;background:#FFF0D9;color:#9A3412}
 
-/* ---------- Thanh điều hướng dưới ---------- */
-.ns-bar{left:14px;right:14px;height:80px;padding:8px 4px;border-radius:30px;background:#fff;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -4px 24px rgba(30,40,70,.10)}
-.ns-tab{color:#2B2F3A;font-size:12.5px;font-weight:500;justify-content:flex-end;padding-bottom:6px;gap:5px}
-.ns-bar .ns-tab{font-size:12.5px}
-.ns-tab .ns-sv{color:#1F3A68;width:27px;height:27px}
-.ns-tab .ns-sv .ns-t,.ns-tab.ns-on .ns-sv .ns-t{fill-opacity:0}
-.ns-tab.ns-on,.ns-tab.ns-on .ns-sv{color:#fff}
-.ns-tab.ns-on .ns-sv{transform:none}
-.ns-ind{padding:0 3px}
-.ns-ind i{left:3px;right:3px;border-radius:18px;background:#1A5DAB;box-shadow:0 8px 16px -8px rgba(26,93,171,.7)}
-.ns-ind i::after{top:-8px;width:28px;height:6px;margin-left:-14px;border-radius:3px;background:#F5B82E;box-shadow:none}
-.ns-fab__btn{top:-50px;width:78px;height:78px;margin-left:-39px;background:#FFB61E;border:6px solid #fff;box-shadow:0 8px 18px rgba(240,140,0,.35);animation:none}
-.ns-fab__btn svg{width:42px;height:42px;filter:none}
-.ns-fab__lb,.ns-fab.ns-on .ns-fab__lb{color:#B45309;font-weight:700}
-.ns-fab.ns-on .ns-fab__btn{transform:none}
-.zaui-page:not(.ns-page){padding-bottom:104px}
+/* ---------- Thanh điều hướng dưới ----------
+   Giữ nguyên thanh kính mờ + nút Phản ánh tròn vàng của bản gốc (css/ns.css);
+   chỉ đổi ô sáng của tab đang chọn từ xanh sang cam. */
+.ns-ind i{background:linear-gradient(160deg,#FF8A00,#FFB23F);box-shadow:0 10px 20px -8px rgba(255,138,0,.75)}
+.ns-ind i::after{background:#FFE08A;box-shadow:0 0 10px rgba(255,200,80,.9)}
 
 /* ---------- Header zmp-ui của các trang con ---------- */
 body .zaui-header,body .zaui-header-bar{background:#FFAE1F;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
@@ -252,5 +241,4 @@ body .lookup-hero > *,body .culture-hero > *,body .tourism-hero > *{z-index:1}
 .ns-gi.g{background:linear-gradient(150deg,#4ADE80,#15803D);--c:#15803D}
 body .category-tabs button.is-active{box-shadow:0 4px 10px rgba(240,140,0,.3)}
 body .dien-filter input[type=date],body .dien-filter__select{width:100%;min-width:0;max-width:100%}
-.ns-bar .ns-tab{font-size:12px;letter-spacing:-.1px}
 body .dien-filter__dates > *{min-width:0}

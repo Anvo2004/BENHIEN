@@ -54,20 +54,8 @@ const TABS = [
   },
 ];
 
-// Loa phản ánh của bộ giao diện Bến Hiên Số (nút tròn vàng cam giữa thanh tab).
-const MegaphoneIcon = () => (
-  <svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M33.5 17.5c2.6 1.8 4 4 4 6.5s-1.4 4.7-4 6.5" fill="none" stroke="#2F7FD0" strokeWidth="3" strokeLinecap="round" />
-    <path d="M38 12.5c4 3 6 7 6 11.5s-2 8.5-6 11.5" fill="none" stroke="#2F7FD0" strokeWidth="3" strokeLinecap="round" />
-    <path d="M13 29l3.5 9.5h4.5L18.5 29z" fill="#8A94A6" />
-    <rect x="5" y="18.5" width="7" height="11" rx="2.5" fill="#5B6475" />
-    <path d="M11 19.5L27 11v26l-16-8.5z" fill="#E8452C" />
-    <ellipse cx="27" cy="24" rx="3.2" ry="13" fill="#C2301B" />
-    <ellipse cx="27.6" cy="24" rx="1.6" ry="8.5" fill="#FFD9A8" />
-  </svg>
-);
-
-// Thanh tab nổi, ô sáng trượt theo tab đang chọn (bộ giao diện Bến Hiên Số: ô xanh đậm + vạch vàng ở tab đang chọn).
+// Thanh tab kính mờ nổi, ô sáng trượt theo tab đang chọn (bản thiết kế Nông Sơn Số;
+// Bến Hiên Số chỉ đổi ô sáng sang tông cam — xem mục thanh điều hướng trong bhs-theme.css).
 // 5 ô: Trang chủ · Dịch vụ · [Phản ánh — nút tròn nổi giữa] · Liên hệ · Công dân. Ở các
 // trang con (không thuộc tab nào) ô sáng ẩn đi, không đánh dấu nhầm tab.
 const Layout = ({ children }) => {
@@ -104,7 +92,10 @@ const Layout = ({ children }) => {
                 aria-label="Gửi phản ánh"
               >
                 <span className="ns-fab__btn">
-                  <MegaphoneIcon />
+                  {/* Loa 3D SVG gốc — gọi thẳng symbol, không qua Icon3 (Icon3 "mega" giờ ra PNG). */}
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <use href="#i-mega" />
+                  </svg>
                 </span>
                 <span className="ns-fab__lb">{tab.label}</span>
               </button>

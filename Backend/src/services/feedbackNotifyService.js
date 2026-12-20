@@ -110,6 +110,14 @@ async function notifyCitizenCode(feedbackId) {
       }\nVui lòng lưu mã này để tra cứu tiến độ xử lý.`
     );
     if (result?.error && result.error !== 0) {
+      // -201 "user_id is invalid": id này không bao giờ nhận được tin OA — gửi lại
+      // vô ích, giữ cờ đã chốt để retry job (10 phút/lần, 7 ngày) không thử mãi.
+      if (result.error === -201) {
+        console.warn(
+          `[notify] bỏ gửi mã cho người dân (user_id không hợp lệ với OA): phản ánh ${feedbackId}`
+        );
+        return false;
+      }
       throw new Error(`[${result.error}] ${result.message || "Zalo API lỗi"}`);
     }
     return true;
