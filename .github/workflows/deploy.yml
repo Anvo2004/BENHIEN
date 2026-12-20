@@ -5,9 +5,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Không cho 2 lần deploy chạy chồng nhau (push liên tiếp) — lần sau chờ lần trước.
+concurrency:
+  group: deploy-benhien
+  cancel-in-progress: false
+
+# Secrets cần có (Settings → Secrets and variables → Actions):
+#   VPS_HOST            IP VPS
+#   VPS_DEPLOY_SSH_KEY  private key "benhien-actions-deploy" — public key tương
+#                       ứng nằm trong /home/deploy/.ssh/authorized_keys trên VPS
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -15,10 +25,12 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_DEPLOY_SSH_KEY }}
+          # Mặc định 10m — không đủ cho npm ci + build 2 app trên VPS dùng chung.
+          command_timeout: 30m
           script: |
             set -e
             cd /var/www/benhien
-            git pull origin main
+            git pull --ff-only origin main
 
             cd MiniApp
             npm ci
