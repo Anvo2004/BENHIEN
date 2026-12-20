@@ -5,5 +5,6 @@ import "zmp-ui/zaui.css";
 import "./css/app.scss";
 import "./css/ns.css";
 import "./css/ns-legacy.css";
+import "./css/bhs-theme.css";
 
 createRoot(document.getElementById("app")).render(<App />);

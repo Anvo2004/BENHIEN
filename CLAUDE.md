@@ -7,7 +7,10 @@ danh sách credentials/quyết định còn thiếu trước khi chạy producti
 Dự án được dựng (fork + rebrand, 2026-12-12) từ MINIAPP_NONGSON (commit
 `4e1a940`) — chuỗi fork: MINIAPP_THANGDIEN → MINIAPP_TRALIEN → MINIAPP_NONGSON
 → MINIAPP_BENHIEN, cùng kiến trúc. Giao diện MiniApp (bộ "Nông Sơn Số", thư mục
-`components/ns/`, `css/ns*.css`) giữ nguyên tên gốc — xem
+`components/ns/`, `css/ns*.css`) giữ nguyên tên gốc, phủ thêm lớp tông vàng cam
+"Bến Hiên Số" (`MiniApp/src/css/bhs-theme.css` nạp cuối trong `main.jsx`, icon PNG
+`MiniApp/src/static/bhs/`, theo bản thiết kế `docs/ben-hien-so.zip` — zip không
+commit vì `ca-nhan.html` trong đó có dữ liệu cá nhân mẫu) — xem
 [.claude/rules/branding-and-config.md](.claude/rules/branding-and-config.md)
 nếu cần fork dự án này sang một xã khác lần nữa.
 

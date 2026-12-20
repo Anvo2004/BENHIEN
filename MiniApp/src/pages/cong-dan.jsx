@@ -14,7 +14,7 @@ import logo from "../static/logo-benhien.png";
 import { useSite } from "../data/site-context.jsx";
 import XIcon, { xTone } from "../components/ns/ns-extra-icons.jsx";
 import { HeroSceneSmall } from "../components/ns/ns-scenes.jsx";
-import Icon3 from "../components/ns/ns-icons3d.jsx";
+import Icon3, { pngIcon } from "../components/ns/ns-icons3d.jsx";
 import { css } from "../components/ns/ns-util.js";
 import {
   clearPendingReferral,
@@ -52,14 +52,14 @@ const MenuRow = ({ icon, title, sub, onClick }) => (
       <span className="ns-nm">{title}</span>
       {sub && <span className="ns-sb">{sub}</span>}
     </span>
-    <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}>
+    <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#A08A70")}>
       <path d="M9 6l6 6-6 6" />
     </svg>
   </button>
 );
 
 const Chevron = () => (
-  <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}>
+  <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#A08A70")}>
     <path d="M9 6l6 6-6 6" />
   </svg>
 );
@@ -264,20 +264,11 @@ const CitizenPage = () => {
   const referrerPoints = program?.rules?.referrer?.points ?? 2;
 
   const hero = (title, sub) => (
-    <div
-      className="ns-hero"
-      style={css("height:206px;padding:24px 20px 0;background:linear-gradient(180deg,#0F4388 0%,#1A68B6 58%,#52AAE3 100%)")}
-    >
-      <div className="ns-dots" />
+    <div className="ns-hero" style={css("padding:20px 16px 46px")}>
       <HeroSceneSmall />
-      <div style={css("position:relative;display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase")}>
-        <span className="ns-live" />
-        {n.title}
-      </div>
-      <h1 style={css("position:relative;margin:10px 0 0;font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff")}>
-        {title}
-      </h1>
-      {sub && <p style={css("position:relative;margin:8px 0 0;font-size:13px;font-weight:500;color:#DCEBFA")}>{sub}</p>}
+      <span className="bhs-chip"><i />{n.title}</span>
+      <h1 className="bhs-h1">{title}</h1>
+      {sub && <p className="bhs-sub">{sub}</p>}
     </div>
   );
 
@@ -302,13 +293,13 @@ const CitizenPage = () => {
           <div className="ns-scr">
             {hero("Công dân số", "Liên kết tài khoản Zalo để tích điểm")}
             <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-20px 16px 0;padding:20px 18px")}>
-              <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #E2EBF4")}>
+              <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #F3E3CC")}>
                 <img
                   src={n.logoUrl || logo}
                   alt={`Logo ${n.phrase}`}
                   width="56"
                   height="56"
-                  style={css("flex:0 0 56px;border-radius:50%;box-shadow:0 8px 18px -6px rgba(10,47,94,.45)")}
+                  style={css("flex:0 0 56px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(120,60,0,.22)")}
                 />
                 <div>
                   <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>Liên kết tài khoản Zalo</h2>
@@ -362,32 +353,19 @@ const CitizenPage = () => {
     <Page className="ns-page">
       <div className="ns-root">
         <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:190px;padding:26px 20px 0;background:linear-gradient(180deg,#12508F 0%,#1F78C4 58%,#5BB5EA 100%)")}
-          >
-            <div className="ns-dots" />
-            <img
-              src={n.logoUrl || logo}
-              alt=""
-              width="150"
-              height="150"
-              aria-hidden="true"
-              style={css("position:absolute;right:-26px;top:-18px;opacity:.16")}
-            />
-            <div style={css("position:relative;display:flex;flex-direction:column;gap:6px")}>
-              <h1 style={css("margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff")}>Cá nhân</h1>
-              <span style={css("font-size:13.5px;font-weight:500;color:#DCEBFA")}>Quản lý thông tin và điểm thưởng</span>
-            </div>
+          <div className="ns-hero" style={css("padding:22px 16px 64px")}>
+            <HeroSceneSmall />
+            <h1 className="bhs-h1" style={css("margin:0")}>Cá nhân</h1>
+            <p className="bhs-sub">Quản lý thông tin và điểm thưởng</p>
           </div>
 
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-62px 16px 0;padding:18px")}>
+          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-40px 16px 0;padding:18px")}>
             <div style={css("display:flex;align-items:center;gap:14px")}>
               <span className="ns-ph">
                 {citizen.avatar ? <img src={citizen.avatar} alt="" /> : <XIcon name="user" size={32} />}
               </span>
               <span style={css("flex:1;min-width:0;display:flex;flex-direction:column;gap:3px")}>
-                <b style={css("font-size:17px;font-weight:800;color:#0B2540")}>{citizen.displayName || "Công dân"}</b>
+                <b style={css("font-size:18px;font-weight:800;color:#2A1A0A")}>{citizen.displayName || "Công dân"}</b>
                 <span className="ns-cap">ID Zalo: {citizen.zaloUserId}</span>
                 <span className="ns-cap">SĐT: {citizen.phone || "Chưa liên kết"}</span>
               </span>
@@ -405,7 +383,7 @@ const CitizenPage = () => {
                 <span style={css("flex:1;font-size:13px;text-align:left")}>
                   {citizen.village ? citizen.village.name : "Chọn thôn/tổ"}
                 </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="16" height="16" style={css("color:#8196AD")}>
+                <svg className="ns-sv" viewBox="0 0 24 24" width="16" height="16" style={css("color:#A08A70")}>
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
@@ -417,24 +395,25 @@ const CitizenPage = () => {
               <div
                 className="ns-rs"
                 style={css(
-                  `animation-delay:.08s;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-radius:24px;color:#fff;${
-                    citizen.followedOA
-                      ? "background:linear-gradient(120deg,#0E6B4B,#1FA36B);box-shadow:0 16px 30px -18px #0E6B4B"
-                      : "background:linear-gradient(120deg,#0A2F5E,#1666B0);box-shadow:0 16px 30px -18px #0A2F5E"
-                  }`
+                  "animation-delay:.08s;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-radius:22px;color:#fff;background:#2A1A0A;box-shadow:0 10px 24px rgba(42,26,10,.25)"
                 )}
               >
-                <span style={css("flex:0 0 44px;height:44px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center")}>
+                <span style={css("flex:0 0 44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#FFAE1F")}>
                   <XIcon name="chat" size={24} />
                 </span>
-                <span style={css("flex:1;font-size:13.5px;font-weight:700;line-height:1.35")}>
-                  {citizen.followedOA ? "Đã quan tâm" : "Chưa quan tâm"} Zalo OA {n.office}
+                <span style={css("flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;line-height:1.35")}>
+                  <span>{citizen.followedOA ? "Đã quan tâm" : "Chưa quan tâm"} Zalo OA</span>
+                  <span style={css("color:#FFAE1F")}>{n.office}</span>
                 </span>
                 <button
                   type="button"
                   className="ns-oab"
                   onClick={toggleFollow}
-                  style={css("background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)")}
+                  style={css(
+                    citizen.followedOA
+                      ? "background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)"
+                      : "background:#FFAE1F;color:#2A1A0A;border:0"
+                  )}
                 >
                   {citizen.followedOA ? "Bỏ quan tâm" : "Quan tâm"}
                 </button>
@@ -446,10 +425,10 @@ const CitizenPage = () => {
             <div className="ns-card ns-rs" style={css("animation-delay:.14s;padding:16px 18px")}>
               <div className="ns-lab">Mã giới thiệu của tôi</div>
               <div style={css("display:flex;align-items:center;justify-content:space-between;margin-top:6px")}>
-                <b style={css("font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:.08em;color:#0F4C93")}>
+                <b className="bhs-code">
                   {citizen.referralCode}
                 </b>
-                <button type="button" className="ns-chip" onClick={copyCode} style={css("background:#EAF2FC")}>
+                <button type="button" className="ns-chip" onClick={copyCode} style={css("border-radius:14px;padding:0 16px;font-size:14px;color:#2A1A0A")}>
                   <XIcon name="copy" size={16} />
                   <span>Sao chép</span>
                 </button>
@@ -463,12 +442,12 @@ const CitizenPage = () => {
           <div style={css("padding:14px 16px 0")}>
             <div className="ns-card ns-rs" style={css("animation-delay:.2s;overflow:hidden")}>
               <button type="button" className="ns-row" onClick={share}>
-                <span className="ns-gi y"><XIcon name="send" size={24} /></span>
+                <img className="bhs-li" src={pngIcon("share")} alt="" />
                 <span style={css("flex:1;display:flex;flex-direction:column")}>
                   <span className="ns-nm">Chia sẻ Mini App</span>
                   <span className="ns-sb">Mời người thân cùng sử dụng</span>
                 </span>
-                <span className="ns-beta" style={css("background:#DCF3E6;color:#18633F")}>+{referrerPoints} điểm</span>
+                <span className="ns-beta" style={css("background:#E3F4E8;color:#166534")}>+{referrerPoints} điểm</span>
               </button>
               <button
                 type="button"
@@ -478,7 +457,7 @@ const CitizenPage = () => {
                   setReferralSheet(true);
                 }}
               >
-                <span className="ns-gi b"><XIcon name="adduser" size={24} /></span>
+                <img className="bhs-li" src={pngIcon("userplus")} alt="" />
                 <span style={css("flex:1;display:flex;flex-direction:column")}>
                   <span className="ns-nm">Nhập mã giới thiệu ứng dụng</span>
                   {citizen.referredBy && <span className="ns-sb">Bạn đã nhập mã giới thiệu</span>}
@@ -486,12 +465,12 @@ const CitizenPage = () => {
                 <Chevron />
               </button>
               <button type="button" className="ns-row" onClick={() => navigate("/phan-anh-cua-toi")}>
-                <span className="ns-gi o"><XIcon name="megaphone" size={24} /></span>
+                <img className="bhs-li" src={pngIcon("mega3")} alt="" />
                 <span className="ns-nm" style={css("flex:1")}>Phản ánh của bạn</span>
                 <Chevron />
               </button>
               <button type="button" className="ns-row" onClick={pin}>
-                <span className="ns-gi v"><XIcon name="pin" size={24} /></span>
+                <img className="bhs-li" src={pngIcon("pin")} alt="" />
                 <span style={css("flex:1;display:flex;flex-direction:column")}>
                   <span className="ns-nm">Ghim ứng dụng ra màn hình</span>
                   <span className="ns-sb">Thêm lối tắt vào màn hình chính</span>
@@ -499,7 +478,7 @@ const CitizenPage = () => {
                 <Chevron />
               </button>
               <button type="button" className="ns-row" onClick={() => navigate("/tich-diem", { state: { tab: "the-le" } })}>
-                <span className="ns-gi s"><XIcon name="info" size={24} /></span>
+                <img className="bhs-li" src={pngIcon("info")} alt="" />
                 <span className="ns-nm" style={css("flex:1")}>Giới thiệu chung</span>
                 <Chevron />
               </button>
@@ -534,7 +513,7 @@ const CitizenPage = () => {
               >
                 <span>{v.ten}</span>
                 {citizen.village?.id === v._id && (
-                  <svg className="ns-sv" viewBox="0 0 24 24" width="20" height="20" style={css("color:#1F7FD0")}>
+                  <svg className="ns-sv" viewBox="0 0 24 24" width="20" height="20" style={css("color:#FF8A00")}>
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 )}
@@ -547,7 +526,7 @@ const CitizenPage = () => {
       <Sheet visible={referralSheet} onClose={() => setReferralSheet(false)} autoHeight swipeToClose>
         <div className="ns-sheet">
           <div style={css("display:flex;align-items:center;gap:12px")}>
-            <span className="ns-gi b"><XIcon name="adduser" size={24} /></span>
+            <img className="bhs-li" src={pngIcon("userplus")} alt="" />
             <h2 style={css("margin:0;font-size:18px;font-weight:800")}>Nhập mã giới thiệu</h2>
           </div>
           <p className="ns-sheet__desc">Nhập mã của người đã mời bạn để cả hai cùng nhận điểm thưởng.</p>

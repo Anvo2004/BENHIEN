@@ -2,8 +2,8 @@
   "app": {
     "title": "Bến Hiên Số",
     "headerTitle": "Bến Hiên Số",
-    "headerColor": "#1a73e8",
-    "textColor": "white",
+    "headerColor": "#FFAE1F",
+    "textColor": "black",
     "leftButton": "none",
     "statusBar": "normal",
     "actionBarHidden": false,

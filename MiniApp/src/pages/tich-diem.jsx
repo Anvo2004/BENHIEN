@@ -5,6 +5,7 @@ import { getUserInfo } from "zmp-sdk/apis";
 import { useSite } from "../data/site-context.jsx";
 import XIcon from "../components/ns/ns-extra-icons.jsx";
 import Icon3 from "../components/ns/ns-icons3d.jsx";
+import { HeroDeco } from "../components/ns/ns-scenes.jsx";
 import { css } from "../components/ns/ns-util.js";
 import {
   fetchProgram,
@@ -70,29 +71,20 @@ const TichDiemPage = () => {
     <Page className="ns-page">
       <div className="ns-root">
         <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:262px;padding:22px 20px 0;background:linear-gradient(180deg,#0F4388 0%,#1A68B6 55%,#52AAE3 100%)")}
-          >
-            <div className="ns-dots" />
-            <div style={css("position:relative;display:flex;align-items:center;gap:12px")}>
-              <button
-                type="button"
-                className="ns-glass"
-                aria-label="Quay lại"
-                onClick={() => navigate(-1)}
-                style={css("width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff")}
-              >
-                <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22" style={css("stroke-width:2")}>
-                  <path d="M15 5l-7 7 7 7" />
+          <div className="ns-hero" style={css("padding:20px 16px 52px")}>
+            <HeroDeco />
+            <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
+              <button type="button" className="bhs-back" aria-label="Quay lại" onClick={() => navigate(-1)}>
+                <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22" style={css("stroke-width:2.2")}>
+                  <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
-              <h1 style={css("margin:0;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em")}>Tích điểm công dân</h1>
+              <h1 style={css("margin:0;font-size:24px;font-weight:800;color:#2A1A0A;letter-spacing:-.3px")}>Tích điểm công dân</h1>
             </div>
-            <div style={css("position:relative;margin-top:18px;display:flex;align-items:flex-end;justify-content:space-between")}>
+            <div style={css("position:relative;margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between")}>
               <div style={css("display:flex;flex-direction:column")}>
-                <span style={css("font-size:12.5px;font-weight:600;color:#DCEBFA")}>Tổng điểm</span>
-                <b style={css("font-family:'Space Grotesk',sans-serif;font-size:56px;line-height:1;font-weight:700;color:#fff;letter-spacing:-.03em")}>
+                <span style={css("font-size:13px;font-weight:700;color:#4A3218")}>Tổng điểm</span>
+                <b style={css("font-size:56px;line-height:1;font-weight:800;color:#2A1A0A;letter-spacing:-.03em")}>
                   {points}
                 </b>
               </div>
@@ -105,17 +97,21 @@ const TichDiemPage = () => {
               <div className="ns-prog">
                 <i style={{ width: `${Math.max(citizen ? citizen.progress : 0, 3)}%` }} />
               </div>
-              <div style={css("margin-top:8px;font-size:12.5px;font-weight:600;color:#DCEBFA")}>
-                {citizen?.nextTier
-                  ? `Cần ${citizen.pointsNeeded} điểm nữa để lên ${citizen.nextTier.name}`
-                  : citizen
-                  ? "Bạn đã đạt hạng cao nhất"
-                  : ""}
+              <div style={css("margin-top:8px;font-size:13px;font-weight:500;color:#4A3218")}>
+                {citizen?.nextTier ? (
+                  <>
+                    Cần <b>{citizen.pointsNeeded} điểm</b> nữa để lên {citizen.nextTier.name}
+                  </>
+                ) : citizen ? (
+                  "Bạn đã đạt hạng cao nhất"
+                ) : (
+                  ""
+                )}
               </div>
             </div>
           </div>
 
-          <div style={css("padding:16px 16px 0")}>
+          <div style={css("position:relative;z-index:2;margin-top:-28px;padding:0 16px")}>
             <div className="ns-seg">
               <div className="ns-th" style={{ transform: `translateX(${Math.max(ti, 0) * 100}%)` }}><i /></div>
               {TABS.map((t) => (
@@ -189,7 +185,7 @@ const TichDiemPage = () => {
                           <b style={css("font-size:14.5px")}>{r.title}</b>
                           <span className="ns-cap">{r.desc}</span>
                         </span>
-                        <span className="ns-beta" style={css("margin:0;background:#DCF3E6;color:#18633F;font-size:12.5px")}>
+                        <span className="ns-beta" style={css("margin:0;background:#E3F4E8;color:#166534;font-size:12.5px")}>
                           +{r.points} điểm
                         </span>
                       </div>
@@ -218,7 +214,7 @@ const TichDiemPage = () => {
 
             {tab === "quyen-loi" && program && (
               <div className="ns-card ns-rs" style={css("padding:18px")}>
-                <div style={css("display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #E2EBF4")}>
+                <div style={css("display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #F3E3CC")}>
                   <span className="ns-gi b" style={css("flex:0 0 40px;width:40px;height:40px;border-radius:50%")}>
                     <XIcon name="check" size={22} />
                   </span>
@@ -229,7 +225,7 @@ const TichDiemPage = () => {
                 {program.benefits.map((b, i) => (
                   <div key={i}>
                     <div style={css("display:flex;gap:10px;margin-top:14px;font-size:14px;font-weight:800")}>
-                      <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22" style={css("flex:0 0 22px;color:#1666B0")}>
+                      <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22" style={css("flex:0 0 22px;color:#FF8A00")}>
                         <circle className="ns-t" cx="12" cy="12" r="9" />
                         <path d="M8 12.5l3 3 5-6" />
                       </svg>

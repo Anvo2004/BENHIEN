@@ -41,7 +41,7 @@ const Svg = ({ size = 24, children, style }) => (
   </svg>
 );
 const PHONE = "M6.6 3.5h2.7l1.4 3.9-1.8 1.2a11 11 0 0 0 5.5 5.5l1.2-1.8 3.9 1.4v2.7a1.8 1.8 0 0 1-2 1.8A15.5 15.5 0 0 1 4.8 5.5a1.8 1.8 0 0 1 1.8-2z";
-const GREY = css("color:#8196AD");
+const GREY = css("color:#C2410C");
 
 const ContactPage = () => {
   const navigate = useNavigate();
@@ -109,7 +109,7 @@ const ContactPage = () => {
   if (loading) {
     return (
       <Page className="ns-page">
-        <div className="ns-root"><div className="ns-scr" style={css("padding:120px 20px;text-align:center;color:#536C84")}>Đang tải...</div></div>
+        <div className="ns-root"><div className="ns-scr" style={css("padding:120px 20px;text-align:center;color:#7A6550")}>Đang tải...</div></div>
       </Page>
     );
   }
@@ -118,37 +118,27 @@ const ContactPage = () => {
     <Page className="ns-page">
       <div className="ns-root">
         <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:206px;padding:24px 20px 0;background:linear-gradient(180deg,#12508F 0%,#1F78C4 58%,#5BB5EA 100%)")}
-          >
-            <div className="ns-dots" />
+          <div className="ns-hero" style={css("padding:20px 16px 46px")}>
             <HeroSceneSmall />
-            <div style={css("position:relative;display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase")}>
-              <span className="ns-live" />Luôn sẵn sàng hỗ trợ
-            </div>
-            <h1 style={css("position:relative;margin:10px 0 0;font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff")}>
-              Liên hệ &amp; Hỗ trợ
-            </h1>
-            <p style={css("position:relative;margin:8px 0 0;font-size:13px;font-weight:500;color:#DCEBFA")}>
-              {[c.officeName || n.office, n.province].filter(Boolean).join(" · ")}
-            </p>
+            <span className="bhs-chip"><i />Luôn sẵn sàng hỗ trợ</span>
+            <h1 className="bhs-h1">Liên hệ &amp; Hỗ trợ</h1>
+            <p className="bhs-sub">{[c.officeName || n.office, n.province].filter(Boolean).join(" · ")}</p>
           </div>
 
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-20px 16px 0;padding:18px 18px 18px")}>
-            <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #E2EBF4")}>
+          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-26px 16px 0;padding:18px 18px 18px")}>
+            <div style={css("display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #F3E3CC")}>
               <img
                 src={n.logoUrl || logo}
                 alt={`Logo ${n.phrase}`}
                 width="56"
                 height="56"
-                style={css("flex:0 0 56px;border-radius:50%;box-shadow:0 8px 18px -6px rgba(10,47,94,.45)")}
+                style={css("flex:0 0 56px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(120,60,0,.22)")}
               />
               <div>
                 <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>{c.officeName || n.office}</h2>
                 {openStatus && (
-                  <div style={css(`display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:${openStatus.open ? "#18633F" : "#7F4E00"}`)}>
-                    <span className="ns-live" style={openStatus.open ? undefined : css("background:#F6B93B")} />
+                  <div style={css(`display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:600;color:${openStatus.open ? "#166534" : "#9A3412"}`)}>
+                    <span className="bhs-dot" style={openStatus.open ? undefined : css("background:#FF8A00")} />
                     {openStatus.open ? `Đang làm việc · đến ${openStatus.closeLabel}` : "Ngoài giờ làm việc"}
                   </div>
                 )}
@@ -167,7 +157,7 @@ const ContactPage = () => {
               <Glyph name="language" sm />
               <span style={css("flex:1")}>
                 <span className="ns-lab">Website</span><br />
-                <span className="ns-val">{c.website || "Đang cập nhật"}</span>
+                <span className={`ns-val ${c.website ? "is-link" : ""}`}>{c.website || "Đang cập nhật"}</span>
               </span>
               <Svg size={20} style={GREY}><path d="M8 16L16 8M9.5 8H16v6.5" /></Svg>
             </button>
@@ -176,7 +166,7 @@ const ContactPage = () => {
               <Glyph name="mail" sm />
               <span style={css("flex:1")}>
                 <span className="ns-lab">Email</span><br />
-                <span className="ns-val" style={c.email ? undefined : css("color:#536C84")}>
+                <span className="ns-val" style={c.email ? undefined : css("color:#2A1A0A")}>
                   {copied ? "Đã sao chép email" : c.email || "Đang cập nhật"}
                 </span>
               </span>
@@ -192,7 +182,7 @@ const ContactPage = () => {
               <Glyph name="schedule" sm />
               <span style={css("flex:1")}>
                 <span className="ns-lab">Giờ làm việc</span><br />
-                <span className="ns-val" style={c.workHours ? css("white-space:pre-line") : css("color:#536C84")}>
+                <span className="ns-val" style={c.workHours ? css("white-space:pre-line") : css("color:#2A1A0A")}>
                   {c.workHours || "Đang cập nhật"}
                 </span>
               </span>
@@ -223,14 +213,14 @@ const ContactPage = () => {
                   <Glyph name="call" sm />
                   <span style={css("flex:1")}>
                     <span className="ns-lab">Điện thoại trực ban</span><br />
-                    <span className="ns-val" style={css("font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700")}>
+                    <span className="ns-val" style={css("font-size:16px;font-weight:800")}>
                       {c.policeStation.phone}
                     </span>
                   </span>
                   <a
                     aria-label="Gọi trực ban"
                     href={`tel:${c.policeStation.phone.replace(/[^\d+]/g, "")}`}
-                    style={css("width:44px;height:44px;border-radius:16px;background:#DCF3E6;color:#18633F;display:grid;place-items:center")}
+                    style={css("width:44px;height:44px;border-radius:16px;background:#E3F4E8;color:#166534;display:grid;place-items:center")}
                   >
                     <Svg size={20}><path d={PHONE} /></Svg>
                   </a>
@@ -239,7 +229,7 @@ const ContactPage = () => {
             </div>
           )}
 
-          <div style={css("display:flex;align-items:center;gap:10px;padding:26px 20px 12px")}>
+          <div style={css("display:flex;align-items:center;gap:10px;padding:26px 16px 12px")}>
             <span className="ns-ic ns-xs ns-tn-teal">
               <Svg size={18}><path className="ns-t" d="M4 13a8 8 0 0 1 16 0v3.5a1.5 1.5 0 0 1-1.5 1.5H17v-5h3M4 13h3v5H5.5A1.5 1.5 0 0 1 4 16.5z" /></Svg>
             </span>
@@ -254,28 +244,29 @@ const ContactPage = () => {
               <Glyph name="campaign" sm />
               <span><span className="ns-nm">Gửi phản ánh</span><br /><span className="ns-sb">Kèm ảnh, vị trí hiện tại</span></span>
             </button>
-            <button type="button" className="ns-svc ns-rs ns-tn-violet" onClick={openAI}>
+            <button type="button" className="ns-svc ns-rs ns-tn-violet" onClick={openAI} style={css("grid-column:1/-1;flex-direction:row;align-items:center;min-height:0")}>
               <Glyph name="smart_toy" sm />
-              <span><span className="ns-nm">Hỏi đáp AI</span><br /><span className="ns-sb">Giải đáp thủ tục 24/7</span></span>
+              <span style={css("flex:1")}><span className="ns-nm">Hỏi đáp AI</span><br /><span className="ns-sb">Giải đáp thủ tục 24/7</span></span>
+              <Svg size={18} style={css("color:#A08A70")}><path d="M9 6l6 6-6 6" /></Svg>
             </button>
           </div>
 
           <div style={css("padding:14px 16px 110px")}>
-            <div style={css("position:relative;overflow:hidden;border-radius:26px;padding:20px;background:linear-gradient(150deg,#0A2F5E,#1666B0);color:#fff")}>
+            <div className="bhs-dark" style={css("position:relative;overflow:hidden;border-radius:22px;padding:20px")}>
               <svg viewBox="0 0 340 120" width="340" height="120" style={css("position:absolute;right:0;top:0;opacity:.5")} aria-hidden="true">
-                <path d="M20 100 C80 40 140 120 200 60 S300 30 340 50" fill="none" stroke="#29A8DE" strokeWidth="1.5" strokeDasharray="2 8" strokeLinecap="round" />
-                <path d="M0 70 C60 20 130 100 190 40 S300 10 340 30" fill="none" stroke="#F6B93B" strokeWidth="1.2" strokeOpacity=".6" />
+                <path d="M20 100 C80 40 140 120 200 60 S300 30 340 50" fill="none" stroke="#FFAE1F" strokeWidth="1.5" strokeDasharray="6 8" strokeLinecap="round" />
+                <path d="M0 70 C60 20 130 100 190 40 S300 10 340 30" fill="none" stroke="#FFAE1F" strokeWidth="1.2" strokeOpacity=".25" />
               </svg>
-              <div style={css("position:relative;font-size:13px;font-weight:600;color:#DCEBFA")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
-              <div style={css("position:relative;margin-top:4px;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em")}>
+              <div style={css("position:relative;font-size:14px;font-weight:700;color:#FFE7C2")}>{[n.title, n.province].filter(Boolean).join(" · ")}</div>
+              <div style={css("position:relative;margin-top:4px;font-size:30px;font-weight:800;letter-spacing:-.02em")}>
                 {danSo.tongDanSo != null ? fmtInt(danSo.tongDanSo) : "—"}
               </div>
-              <div style={css("position:relative;font-size:12.5px;font-weight:500;color:#DCEBFA")}>
+              <div style={css("position:relative;font-size:13px;font-weight:500;color:#FFE7C2")}>
                 dân số (người){danSo.dienTichKm2 != null ? ` · ${fmtDec(danSo.dienTichKm2)} km²` : ""}
               </div>
               <div style={css("position:relative;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px")}>
                 <span style={css("font-size:13px;font-weight:600;line-height:1.35;flex:1")}>Xem vị trí trên Bản đồ số</span>
-                <button type="button" className="ns-chip" style={css("color:#1666B0")} onClick={() => mapsHref && openExternal(mapsHref)} disabled={!mapsHref}>
+                <button type="button" className="ns-chip" style={css("background:#FFAE1F;color:#2A1A0A;border-radius:14px;padding:0 18px;font-size:14px")} onClick={() => mapsHref && openExternal(mapsHref)} disabled={!mapsHref}>
                   <Svg size={16}><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Svg>
                   Chỉ đường
                 </button>

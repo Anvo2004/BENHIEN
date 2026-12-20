@@ -7,7 +7,6 @@ import {
   getLocation,
   getAccessToken,
   authorize,
-  setNavigationBarColor,
 } from "zmp-sdk/apis";
 import API_BASE_URL from "../data/api-config.js";
 import { isLinked, openCitizen } from "../data/citizen.js";
@@ -124,18 +123,6 @@ const I = {
   check: "M5 12l5 5 9-10",
 };
 
-// Thanh điều hướng native của Zalo: tông cam khi ở trang này, trả lại màu mặc định
-// (app-config.json) khi rời trang. Ngoài app Zalo API này lỗi — bỏ qua.
-const NAV_FORM = { color: "#FFAE1F", textColor: "black" };
-const NAV_DEFAULT = { color: "#1a73e8", textColor: "white" };
-const setNavColor = (opt) => {
-  try {
-    Promise.resolve(setNavigationBarColor(opt)).catch(() => {});
-  } catch {
-    /* ngoài app Zalo */
-  }
-};
-
 const Hero = ({ title, sub, onBack, onMine }) => (
   <header className="rf-hero">
     <svg className="rf-hero__deco" aria-hidden="true" width="260" height="260" viewBox="0 0 260 260" style={{ right: -90, top: -70 }}>
@@ -190,7 +177,6 @@ const ReportFormPage = () => {
   const address = locationMode === "auto" ? gpsAddress : manualAddress.trim();
 
   useEffect(() => {
-    setNavColor(NAV_FORM);
     getUserInfo({ autoRequestPermission: true })
       .then(({ userInfo }) => setZaloUser(userInfo))
       .catch(() => setZaloUser(null));
@@ -213,7 +199,6 @@ const ReportFormPage = () => {
       .catch(() => setCategories([]));
 
     return () => {
-      setNavColor(NAV_DEFAULT);
       clearTimeout(toastTimer.current);
     };
   }, []);

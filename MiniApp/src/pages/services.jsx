@@ -52,37 +52,29 @@ const ServicesPage = () => {
     <Page className="ns-page">
       <div className="ns-root">
         <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:276px;padding:24px 20px 0;background:linear-gradient(180deg,#0F4388 0%,#1A68B6 58%,#52AAE3 100%)")}
-          >
-            <div className="ns-dots" />
+          <div className="ns-hero" style={css("padding:20px 16px 44px")}>
             <HeroSceneSmall />
-            <div style={css("position:relative;display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase")}>
-              <span className="ns-live" />{guide.eyebrow}
-            </div>
-            <h1 style={css("position:relative;margin:10px 0 0;max-width:250px;font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff")}>
-              {guide.heading}
-            </h1>
-            <p style={css("position:relative;margin:10px 0 0;font-size:13px;font-weight:500;color:#DCEBFA")}>
-              {n.phrase ? `Thủ tục hành chính ${n.phrase}` : ""}
-            </p>
-            <div style={css("position:relative;margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px")}>
+            {guide.eyebrow && (
+              <span className="bhs-chip"><i />{guide.eyebrow}</span>
+            )}
+            <h1 className="bhs-h1">{guide.heading}</h1>
+            <p className="bhs-sub">{n.phrase ? `Thủ tục hành chính ${n.phrase}` : ""}</p>
+            <div className="bhs-stats">
               {heroStats.slice(0, 2).map((st, i) => (
-                <div className="ns-glass" key={st.label} style={css("border-radius:18px;padding:11px 12px")}>
-                  <div className="ns-num" style={css(`color:${i === 0 ? "#8AD6F7" : "#F6B93B"};font-size:20px`)}>{st.value}</div>
-                  <div style={css("font-size:11.5px;font-weight:500;color:#DCEBFA")}>{st.label}</div>
+                <div className="bhs-stat" key={st.label}>
+                  <b className={i === 1 ? "is-hl" : undefined}>{st.value}</b>
+                  <span>{st.label}</span>
                 </div>
               ))}
-              <div className="ns-glass" style={css("border-radius:18px;padding:11px 12px")}>
-                <div className="ns-num" style={css("color:#fff;font-size:20px")}>{services.length || "—"}</div>
-                <div style={css("font-size:11.5px;font-weight:500;color:#DCEBFA")}>Nhóm dịch vụ</div>
+              <div className="bhs-stat">
+                <b>{services.length || "—"}</b>
+                <span>Nhóm dịch vụ</span>
               </div>
             </div>
           </div>
 
           {steps.length > 0 && (
-          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-12px 16px 0;padding:18px 18px 20px")}>
+          <div className="ns-card ns-rs" style={css("position:relative;z-index:2;margin:-24px 16px 0;padding:18px 18px 20px")}>
             <div style={css("display:flex;align-items:center;gap:10px;margin-bottom:14px")}>
               <span className="ns-ic ns-xs ns-tn-gold">
                 <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18">
@@ -90,13 +82,13 @@ const ServicesPage = () => {
                   <path d="M10 20.5h4" />
                 </svg>
               </span>
-              <h2 style={css("margin:0;font-size:16px;font-weight:800")}>{steps.length} bước nộp hồ sơ trực tuyến</h2>
+              <h2 style={css("margin:0;font-size:17px;font-weight:800")}>{steps.length} bước nộp hồ sơ trực tuyến</h2>
             </div>
             <div style={css("position:relative;display:flex;flex-direction:column;gap:14px")}>
               <div className="ns-tl" />
               {steps.map((step, i) => (
                 <div className="ns-step" key={step}>
-                  <span className="ns-stn" style={i === steps.length - 1 ? css("background:#F6B93B;color:#3A2600") : undefined}>
+                  <span className="ns-stn">
                     {i + 1}
                   </span>
                   <span>{step}</span>
@@ -107,7 +99,7 @@ const ServicesPage = () => {
           )}
 
           <div style={css("padding:18px 16px 14px")}>
-            <div className="ns-seg">
+            <div className="ns-seg bhs-soft">
               <div className="ns-th" style={{ transform: `translateX(${fi * 100}%)` }}><i /></div>
               {FILTERS.map((f) => (
                 <button key={f.key} type="button" className={filter === f.key ? "ns-on" : ""} onClick={() => setFilter(f.key)}>
@@ -137,7 +129,7 @@ const ServicesPage = () => {
             })}
           </div>
 
-          <div style={css("display:flex;align-items:center;gap:10px;padding:26px 20px 12px")}>
+          <div style={css("display:flex;align-items:center;gap:10px;padding:26px 16px 12px")}>
             <span className="ns-ic ns-xs ns-tn-teal">
               <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18">
                 <circle cx="12" cy="12" r="2.6" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" />
@@ -164,7 +156,7 @@ const ServicesPage = () => {
                   </span>
                   <span className="ns-sb">{link.description}</span>
                 </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}>
+                <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#A08A70")}>
                   <path d="M9 6l6 6-6 6" />
                 </svg>
               </button>

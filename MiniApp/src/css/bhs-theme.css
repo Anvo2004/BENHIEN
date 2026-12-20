@@ -1,0 +1,256 @@
+/* =====================================================================
+   Bộ giao diện "Bến Hiên Số" tông vàng cam — port từ docs/ben-hien-so.zip
+   (11 màn hình HTML). Nạp SAU ns.css + ns-legacy.css (xem main.jsx) và ghi
+   đè bảng màu xanh "Nông Sơn Số" cũ: không đổi cấu trúc JSX của các trang tra
+   cứu, chỉ đổi kiểu của các lớp dùng chung.
+   Màu: vàng cam #FFAE1F (phần đầu) · cam #FF8A00 (nút chính) · cam đậm
+   #C2410C (icon) · nâu đậm #2A1A0A (chữ) · kem #FFF7EC (nền) · viền #F3E3CC.
+   Icon 3D dạng PNG ở static/bhs/ (ns-icons3d.jsx).
+   ===================================================================== */
+
+/* ---------- Nền, chữ ---------- */
+body,body .zaui-page,.ns-page,.ns-root{background:#FFF7EC}
+body,.ns-root,.ns-sheet{color:#2A1A0A}
+.ns-root .ns-card{border-radius:22px;border:1px solid #F3E3CC;box-shadow:0 6px 20px rgba(160,90,10,.08)}
+.ns-root .ns-cap,.ns-root .ns-row .ns-sb,.ns-root .ns-svc .ns-sb,.ns-root .ns-lab,.ns-root .ns-note,.ns-root .ns-empty{color:#7A6550}
+.ns-root .ns-num{font-family:inherit;font-weight:800;font-size:20px;color:#2A1A0A}
+.ns-root .ns-stat{border-left-color:#F3E3CC}
+.ns-root .ns-cap{font-size:12px}
+
+/* ---------- Phần đầu (hero) các tab chính ---------- */
+.ns-root .ns-hero{background:#FFAE1F;color:#2A1A0A}
+.ns-root .ns-dots{display:none}
+.bhs-decos{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
+.bhs-deco{position:absolute}
+.bhs-deco--a{right:-90px;top:-70px;width:260px;height:260px}
+.bhs-deco--b{left:-50px;bottom:-60px;width:140px;height:140px}
+.bhs-chip{position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.55);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#2A1A0A}
+.bhs-chip i,.bhs-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#15803D}
+.bhs-h1{position:relative;margin:12px 0 0;font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:#2A1A0A}
+.bhs-sub{position:relative;margin:6px 0 0;font-size:14px;font-weight:500;line-height:1.45;color:#4A3218}
+.bhs-stats{position:relative;margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bhs-stat{border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.6)}
+.bhs-stat b{display:block;font-size:22px;font-weight:800;line-height:1.2;color:#2A1A0A}
+.bhs-stat b.is-hl{color:#9A3412}
+.bhs-stat span{font-size:12px;color:#4A3218}
+.bhs-back{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.6);display:grid;place-items:center;color:#2A1A0A}
+/* Ô tiêu đề mục: vuông vàng cam, icon nét nâu đậm */
+.ns-root .ns-ic.ns-xs{width:36px;height:36px;border-radius:12px;background:#FFAE1F;color:#2A1A0A;box-shadow:none}
+.ns-root .ns-ic.ns-xs .ns-sv .ns-t{fill-opacity:0}
+
+/* ---------- Trang chủ: tìm kiếm + ảnh toàn cảnh (3 ảnh tự chuyển) ---------- */
+.ns-root .ns-search{margin-top:16px;z-index:5}
+.ns-root .ns-hero.bhs-open{overflow:visible;isolation:auto}
+.ns-root .ns-search__box{height:52px;border-radius:16px;background:#fff;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:#C2410C;padding:0 14px 0 16px;gap:10px}
+.ns-root .ns-search__box input{color:#2A1A0A}
+.ns-root .ns-search__box input::placeholder{color:#7A6550;opacity:1}
+.ns-root .ns-qrb{width:52px;height:52px;border-radius:16px;background:#2A1A0A;color:#fff;box-shadow:none}
+.bhs-photo{position:relative;z-index:2;margin:-48px 16px 0;aspect-ratio:16/9;border-radius:22px;border:4px solid #fff;background:#F6DDB6;box-shadow:0 10px 24px rgba(160,90,10,.16);overflow:hidden;isolation:isolate}
+.bhs-photo .ns-photos{z-index:0;background:#F6DDB6}
+.bhs-photo .ns-photos__shade{background:linear-gradient(180deg,transparent 62%,rgba(42,26,10,.35))}
+.bhs-photo__cap{position:absolute;left:12px;bottom:10px;z-index:1;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+@supports not (aspect-ratio:16/9){.bhs-photo{height:190px}}
+
+/* ---------- Ô tiện ích (icon PNG có sẵn nền) ---------- */
+.ns-ic3{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none}
+.ns-png{display:block;width:60px;height:60px;border-radius:17px;object-fit:cover;box-shadow:0 0 0 1px #F6E2C4,0 8px 16px rgba(240,140,0,.2);-webkit-user-drag:none;user-select:none}
+.ns-ic3.ns-sm .ns-png{width:56px;height:56px;border-radius:16px}
+.ns-root .ns-tile:active .ns-png,.ns-root .ns-svc:active .ns-png{transform:scale(.92)}
+.ns-root .ns-tile .ns-lb{min-height:33px;font-size:12.5px;font-weight:500;line-height:1.3;color:#2A1A0A}
+.ns-root .ns-cr .ns-ic3.ns-sm .ns-png,.ns-root .ns-row .ns-ic3.ns-sm .ns-png{width:52px;height:52px;border-radius:15px}
+
+/* Ô icon SVG dự phòng (tên icon lạ do cán bộ thêm): tông kem/cam */
+.ns-root .ns-tn-teal,.ns-root .ns-tn-blue,.ns-root .ns-tn-violet{--c:#C2410C;--b:#FFF0D9}
+.ns-root .ns-tn-gold{--c:#8A5A00;--b:#FDF1C7}
+.ns-root .ns-tn-coral{--c:#B9380B;--b:#FFE6D9}
+.ns-root .ns-tn-green{--c:#166534;--b:#E3F4E8}
+.ns-root .ns-ic{box-shadow:0 0 0 1px #F6E2C4,0 8px 16px rgba(240,140,0,.16)}
+
+/* ---------- Thẻ / danh sách / dịch vụ ---------- */
+.ns-root .ns-svc{border-radius:20px;border:1px solid #F3E3CC;box-shadow:0 6px 20px rgba(160,90,10,.08)}
+.ns-root .ns-svc .ns-nm{font-size:15px;font-weight:700;color:#2A1A0A}
+.ns-root .ns-pill.ns-on{background:#E3F4E8;color:#166534}
+.ns-root .ns-pill.ns-on i{background:#15803D;animation:none}
+.ns-root .ns-pill.ns-off{background:#F3EADF;color:#5A4330}
+.ns-root .ns-pill.ns-off i{background:#8A7560}
+.ns-root .ns-row:hover{background:#FFF9F0}
+.ns-root .ns-row+.ns-row,.ns-root .ns-cr+.ns-cr,.ns-root .ns-rule,.ns-root .ns-benefit{border-top-color:#F3E3CC}
+.ns-root .ns-row .ns-nm{color:#2A1A0A}
+.ns-root .ns-beta{background:#FFF0D9;color:#9A3412}
+.ns-root .ns-chip{background:#FFF0D9;color:#9A3412;box-shadow:none}
+.ns-root .ns-link{color:#C2410C}
+.ns-root .ns-val{color:#2A1A0A}
+.ns-root .ns-val.is-link{color:#9A3412}
+
+/* ---------- Các bước (timeline) ---------- */
+.ns-root .ns-tl{left:15px;background:#F3D9B1}
+.ns-root .ns-step{font-size:15px}
+.ns-root .ns-stn{flex:0 0 32px;height:32px;border-radius:11px;background:#2A1A0A;color:#fff;font-family:inherit;font-weight:800;font-size:14px}
+.ns-root .ns-step:last-of-type{font-weight:700}
+.ns-root .ns-step:last-of-type .ns-stn{background:#FFAE1F;color:#2A1A0A}
+
+/* ---------- Tab phân đoạn ---------- */
+.ns-root .ns-seg{background:#fff;border:1px solid #F3E3CC;box-shadow:0 6px 20px rgba(160,90,10,.08)}
+.ns-root .ns-seg .ns-th i{border-radius:14px;background:#FFAE1F;box-shadow:0 4px 10px rgba(240,140,0,.3)}
+.ns-root .ns-seg button{color:#5A4330;font-weight:600;font-size:15px}
+.ns-root .ns-seg button.ns-on{color:#2A1A0A;font-weight:700}
+/* biến thể nền kem, ô chọn trắng (trang Dịch vụ) */
+.ns-root .ns-seg.bhs-soft{background:#FFF0D9;border:0;box-shadow:none}
+.ns-root .ns-seg.bhs-soft .ns-th i{border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(160,90,10,.15)}
+
+/* ---------- Nút ---------- */
+.ns-root .ns-call,.ns-btn,.ns-bt.p{background:#FF8A00;color:#2A1A0A;box-shadow:0 8px 18px rgba(240,120,0,.3)}
+.ns-root .ns-call .ns-ring{border-color:#FFAE1F}
+.ns-bt.o{background:#fff;color:#2A1A0A;box-shadow:inset 0 0 0 1.5px #EADBC4}
+.ns-bt.o .ns-sv,.ns-bt.o svg{color:#C2410C}
+.ns-btn--ghost{background:#FFF0D9;color:#9A3412}
+.ns-root .ns-oab{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
+
+/* ---------- Khối tối (OA, bản đồ) ---------- */
+.ns-root .ns-oa,.bhs-dark{background:#2A1A0A;color:#fff}
+.bhs-dark .bhs-dark__sub{color:#FFE7C2}
+.ns-root .ns-banner{background:#2A1A0A}
+.ns-root .ns-glass{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+
+/* ---------- Công dân / Tích điểm ---------- */
+.ns-root .ns-ph{background:#FFF0D9;color:#C2410C;box-shadow:0 0 0 3px #FFAE1F}
+.ns-rankpill{background:#FFF0D9;color:#2A1A0A;box-shadow:none}
+.ns-fld{background:#FFFCF7;border:1.5px solid #EADBC4;color:#2A1A0A}
+.ns-fld svg{color:#C2410C}
+.ns-root .ns-code__value{color:#9A3412}
+.bhs-code{font-size:40px;font-weight:800;letter-spacing:.06em;color:#9A3412;line-height:1.1}
+.bhs-li{flex:0 0 46px;width:46px;height:46px;border-radius:14px;object-fit:cover}
+.ns-pt{background:rgba(255,255,255,.6);border:0;color:#2A1A0A;padding:6px 14px 6px 6px}
+.ns-prog{height:12px;background:rgba(42,26,10,.14)}
+.ns-prog i{background:#2A1A0A;box-shadow:none}
+.ns-root .ns-stn.ns-round{flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#FFAE1F;color:#2A1A0A}
+.ns-root .ns-rulebox{background:#FFF7EC;border-radius:16px}
+.ns-root .ns-rulebox .ns-stn{border-radius:50%;background:#fff;color:#9A3412;box-shadow:inset 0 0 0 1.5px #E9B97A}
+.ns-root .ns-para,.ns-root .ns-sec p,.ns-root .ns-benefit ul{color:#4A3218}
+.ns-li{color:#4A3218}
+.ns-li::before{background:#FF8A00}
+.ns-root .ns-pts{font-family:inherit;font-weight:800;color:#166534}
+.ns-root .ns-pts.ns-neg{color:#B9380B}
+.ns-root .ns-bar-track{background:#F3E3CC}
+.ns-root .ns-bar-track i{background:#FF8A00}
+.ns-root .ns-badge{background:#FFAE1F;color:#2A1A0A}
+.ns-root .ns-error,.ns-sheet .ns-error{background:#FFE6D9;color:#B9380B}
+.ns-toast{background:rgba(42,26,10,.92)}
+
+/* ---------- Bottom sheet ---------- */
+.ns-sheet__desc,.ns-sheet__empty{color:#7A6550}
+.ns-sheet .ns-opt{background:#FFF7EC;color:#2A1A0A}
+.ns-sheet .ns-opt.ns-on{background:#FFF0D9;color:#9A3412;box-shadow:inset 0 0 0 1.5px #FF8A00}
+.ns-inp{border:1.5px solid #EADBC4;background:#FFFCF7;color:#2A1A0A}
+.ns-inp:focus{border-color:#FF8A00;box-shadow:0 0 0 4px rgba(255,138,0,.18)}
+.ns-input:focus{border-color:#FF8A00}
+.ns-opt.ns-on{border-color:#FF8A00;background:#FFF0D9;color:#9A3412}
+
+/* ---------- Thanh điều hướng dưới ---------- */
+.ns-bar{left:14px;right:14px;height:80px;padding:8px 4px;border-radius:30px;background:#fff;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -4px 24px rgba(30,40,70,.10)}
+.ns-tab{color:#2B2F3A;font-size:12.5px;font-weight:500;justify-content:flex-end;padding-bottom:6px;gap:5px}
+.ns-bar .ns-tab{font-size:12.5px}
+.ns-tab .ns-sv{color:#1F3A68;width:27px;height:27px}
+.ns-tab .ns-sv .ns-t,.ns-tab.ns-on .ns-sv .ns-t{fill-opacity:0}
+.ns-tab.ns-on,.ns-tab.ns-on .ns-sv{color:#fff}
+.ns-tab.ns-on .ns-sv{transform:none}
+.ns-ind{padding:0 3px}
+.ns-ind i{left:3px;right:3px;border-radius:18px;background:#1A5DAB;box-shadow:0 8px 16px -8px rgba(26,93,171,.7)}
+.ns-ind i::after{top:-8px;width:28px;height:6px;margin-left:-14px;border-radius:3px;background:#F5B82E;box-shadow:none}
+.ns-fab__btn{top:-50px;width:78px;height:78px;margin-left:-39px;background:#FFB61E;border:6px solid #fff;box-shadow:0 8px 18px rgba(240,140,0,.35);animation:none}
+.ns-fab__btn svg{width:42px;height:42px;filter:none}
+.ns-fab__lb,.ns-fab.ns-on .ns-fab__lb{color:#B45309;font-weight:700}
+.ns-fab.ns-on .ns-fab__btn{transform:none}
+.zaui-page:not(.ns-page){padding-bottom:104px}
+
+/* ---------- Header zmp-ui của các trang con ---------- */
+body .zaui-header,body .zaui-header-bar{background:#FFAE1F;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body .zaui-header .zaui-header-title,body .zaui-header-title{color:#2A1A0A}
+body .zaui-header{padding:var(--zaui-safe-area-inset-top,0px) 12px 0;display:flex;align-items:center}
+body .zaui-header::after{display:none}
+body .zaui-header .zaui-header-back{width:36px;height:36px;flex:none}
+body .zaui-header .zaui-header-back-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.6);color:#2A1A0A;display:grid;place-items:center}
+body .zaui-header .zaui-header-back-btn svg,body .zaui-header .zaui-header-back-btn i{color:#2A1A0A}
+/* trang đã có tiêu đề lớn trong hero → bỏ tiêu đề nhỏ trùng lặp trên header */
+body .zaui-page:has(.lookup-hero,.culture-hero,.tourism-hero) .zaui-header-title{visibility:hidden}
+
+/* ---------- Hero các trang tra cứu ---------- */
+body .lookup-hero,body .culture-hero,body .tourism-hero{
+  color:#2A1A0A;border-radius:0;background:#FFAE1F;
+  padding:calc(var(--zaui-safe-area-inset-top,0px) + 44px + 14px) 16px 52px;
+}
+body .lookup-hero::before{content:"";position:absolute;inset:auto;right:-90px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16) 0 70%,transparent 71%);border:2px solid rgba(255,255,255,.35);
+  -webkit-mask-image:none;mask-image:none;background-size:auto;box-sizing:border-box}
+body .lookup-hero::after,body .culture-hero::after,body .tourism-hero::after{content:"";position:absolute;left:-50px;bottom:-60px;width:136px;height:136px;border-radius:50%;background:rgba(255,138,0,.35);pointer-events:none}
+body .lookup-hero:has(.lookup-hero__icon){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
+body .lookup-hero:has(.lookup-hero__icon) > :not(.lookup-hero__icon):not(.lookup-hero__title){grid-column:1/-1}
+body .lookup-hero__title,body .culture-hero__title,body .tourism-hero__title{margin:0;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.5px;color:#2A1A0A}
+body .lookup-hero__desc,body .culture-hero__desc,body .tourism-hero__desc{margin-top:12px;font-size:14px;font-weight:500;line-height:1.5;color:#4A3218}
+body .lookup-hero__icon{margin:0}
+body .lookup-hero__stat{background:rgba(255,255,255,.6);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+body .lookup-hero__stat-value{font-family:inherit;font-weight:800;color:#2A1A0A}
+body .lookup-hero__stat-label{color:#4A3218}
+/* nội dung ngay dưới hero kéo chồng lên phần vàng như bản thiết kế */
+body .page-lookup .lookup-hero + .section,body .page-lookup .lookup-hero + * + .section{position:relative;z-index:1}
+body .page-lookup .lookup-hero + .section{margin-top:-30px;padding-top:0}
+
+/* Biểu tượng hero: PNG 64px viền trắng */
+.ns-heroicon{width:auto;height:auto;border-radius:18px;background:none;box-shadow:none}
+.ns-heroicon .ns-png{width:64px;height:64px;border-radius:18px;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 10px 18px rgba(160,80,0,.28)}
+.ns-heroicon.is-emoji{width:64px;height:64px;background:#FFF7EC;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 10px 18px rgba(160,80,0,.28);display:grid;place-items:center}
+
+/* ---------- Thẻ, ô nhập, nút của các trang tra cứu ---------- */
+body .hoso-card,body .vanban-card,body .tthc-card,body .dien-card,body .village-card,body .my-reports__card,
+body .trocap-card,body .pop-stats__card,body .trocap-stats__card,body .gender-split,
+body .idea-card,body .news-card--compact,body .culture-act-card,body .culture-news-card,body .tourism-hl-card,body .tourism-spot-card,
+body .service-list__item,body .listcard,body .dien-filter,body .trocap-search,body .lookup-form,
+body .assistant__bubble,body .assistant__suggestion,body .culture-spot-btn,body .news-card--featured{
+  border:1px solid #F3E3CC;border-radius:22px;box-shadow:0 6px 20px rgba(160,90,10,.08);
+}
+body .dien-filter,body .trocap-search,body .lookup-form{padding:18px}
+body .dien-card::before{background:linear-gradient(180deg,#FFAE1F,#FF8A00)}
+body .tthc-card__tag,body .vanban-card__tag,body .news-card__tag{background:#FFF0D9;color:#9A3412}
+body .tthc-card__tag--muc4{background:#E3F4E8;color:#166534}
+body .tthc-card__link{background:#FFF0D9;color:#9A3412}
+body .village-card__icon,body .pop-stats__icon,body .trocap-stats__icon{background:#FFF0D9;color:#C2410C}
+body .pop-stats__value,body .trocap-stats__value,body .stats-row__value{font-family:inherit;font-weight:800;color:#2A1A0A}
+body .warning-box{background:#FFF0D9;color:#7A3E00}
+body .section__title,body .sec-title{color:#2A1A0A}
+
+body .lookup-search,body .dien-filter__select,body .dien-filter input[type=date],body .my-reports__code-input,
+body .assistant__input,body .assistant input,body .lookup-form input,body .trocap-search select,body .lookup-form select{
+  border:1.5px solid #EADBC4;border-radius:14px;background:#FFFCF7;color:#2A1A0A;
+}
+body .lookup-search:focus,body .dien-filter__select:focus,body .my-reports__code-input:focus,body .assistant input:focus,
+body .lookup-form input:focus,body .lookup-form select:focus,body .trocap-search select:focus{
+  border-color:#FF8A00;box-shadow:0 0 0 4px rgba(255,138,0,.18);
+}
+
+body .dien-filter__submit,body .my-reports__code-btn,body .tra-cuu-btn,body .hoso-search__btn,body .btn-primary,
+body .trocap-search__submit,body .lookup-form__submit,body .trocap-empty__btn,body .assistant__send{
+  border-radius:16px;background:#FF8A00;color:#2A1A0A;box-shadow:0 8px 18px rgba(240,120,0,.3);
+}
+
+/* tab ngang của trang tra cứu (Thông báo, Phản ánh của tôi...) */
+body .tabs-underline,body .my-reports__tabs{background:#fff;border:1px solid #F3E3CC;border-radius:18px;box-shadow:0 6px 20px rgba(160,90,10,.08)}
+body .tabs-underline button,body .my-reports__tab{color:#5A4330;border-radius:14px}
+body .zaui-page .tabs-underline button.is-active,body .tabs-underline button.is-active,body .my-reports__tab--active{background:#FFAE1F;color:#2A1A0A;box-shadow:0 4px 10px rgba(240,140,0,.3)}
+body .zaui-page .tabs-underline button.is-active,body .zaui-page .tabs-underline button.is-active *{color:#2A1A0A}
+body .category-tabs button{background:#fff;color:#5A4330;box-shadow:inset 0 0 0 1px #F3E3CC}
+body .category-tabs button.is-active,body .trocap-chips__item.is-active{background:#FFAE1F;color:#2A1A0A}
+body .lookup-empty,body .my-reports__state{color:#7A6550}
+body .my-reports__state--error{color:#B9380B}
+body .culture-spots-container{background:#2A1A0A}
+body .assistant__input-bar{background:rgba(255,247,236,.94)}
+body .lookup-hero > *,body .culture-hero > *,body .tourism-hero > *{z-index:1}
+
+/* Icon SVG dự phòng (không có PNG, VD. huy hiệu hạng, "shield"): giữ ô nền kem */
+.ns-ic3:has(> svg){width:60px;height:60px;border-radius:17px;background:#FFF0D9;box-shadow:0 0 0 1px #F6E2C4,0 8px 16px rgba(240,140,0,.2)}
+.ns-ic3.ns-sm:has(> svg){width:52px;height:52px;border-radius:15px}
+.ns-gi.b,.ns-gi.s,.ns-gi.v,.ns-gi.y{background:linear-gradient(150deg,#FFC861,#FF8A00);--c:#FF8A00}
+.ns-gi.g{background:linear-gradient(150deg,#4ADE80,#15803D);--c:#15803D}
+body .category-tabs button.is-active{box-shadow:0 4px 10px rgba(240,140,0,.3)}
+body .dien-filter input[type=date],body .dien-filter__select{width:100%;min-width:0;max-width:100%}
+.ns-bar .ns-tab{font-size:12px;letter-spacing:-.1px}
+body .dien-filter__dates > *{min-width:0}

@@ -1,5 +1,5 @@
 import React from "react";
-import Icon3, { ICON3_NAMES } from "./ns-icons3d.jsx";
+import Icon3, { ICON3_NAMES, pngIcon } from "./ns-icons3d.jsx";
 
 // Tên icon lưu trong AppLink (bộ Material cũ) → icon 3D tương ứng của bản thiết kế.
 // Tên không có trong bảng (cán bộ tự thêm) thì nơi gọi rơi về icon phẳng cũ.
@@ -15,7 +15,7 @@ const MAP3 = {
 
 export const name3 = (n) => {
   const k = MAP3[n] || n;
-  return ICON3_NAMES.includes(k) ? k : null;
+  return ICON3_NAMES.includes(k) || pngIcon(k) ? k : null;
 };
 
 // Ô icon 3D (nền trắng bo góc, nổi nhẹ). `sm` = cỡ 52px dùng ở danh sách/dịch vụ.

@@ -88,7 +88,26 @@ export const Icons3DDefs = () => (
   </svg>
 );
 
+// Bộ giao diện "Bến Hiên Số" (docs/ben-hien-so.zip): icon 3D dạng PNG đã gồm sẵn ô nền
+// bo góc. Tên nào có PNG thì dùng PNG, còn lại (huy hiệu hạng tích điểm, khiên...) giữ
+// SVG cũ ở trên. Tên thêm (share, userplus...) chỉ có bản PNG.
+const PNG = import.meta.glob("../../static/bhs/*.png", { eager: true, import: "default" });
+const png = (file) => PNG[`../../static/bhs/${file}.png`];
+const PNG_ICONS = {
+  people: "danso", village: "thonxom", map: "bando", gov: "dichvucong", doc: "danhmuc",
+  gong: "vanhoa", mount: "dulich", storm: "thientai", medcal: "lichyte", bubble: "gopy",
+  mega: "phananh", phone: "lienhe", qr: "qr", laptop: "binhdan", clip: "khaosat",
+  db: "dulieu", clock: "hengio", store: "hokinhdoanh", folder: "tracuu", ai: "robot",
+  power: "catdien", heart: "trocap", bot: "robot", id: "vneid", globe: "globe", mail: "mail",
+  // chỉ có PNG
+  chat: "chat", portal: "cong", pin3: "map", clock3: "clock", share: "share",
+  userplus: "userplus", pin: "pin", info: "info", mega3: "mega3",
+};
+export const pngIcon = (name) => (PNG_ICONS[name] ? png(PNG_ICONS[name]) : undefined);
+
 const Icon3 = ({ name }) => {
+  const src = pngIcon(name);
+  if (src) return <img className="ns-png" src={src} alt="" aria-hidden="true" draggable="false" />;
   if (!ICON3_NAMES.includes(name)) return null;
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">

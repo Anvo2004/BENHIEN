@@ -7,7 +7,7 @@ import Icon from "../components/icon.jsx";
 import HomeSearch from "../components/home-search.jsx";
 import { nsTone } from "../components/ns/ns-icons.jsx";
 import Glyph, { name3 } from "../components/ns/ns-glyph.jsx";
-import { HeroScene } from "../components/ns/ns-scenes.jsx";
+import { HeroScene, PhotoCard } from "../components/ns/ns-scenes.jsx";
 import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
@@ -34,7 +34,7 @@ const writeFollowed = (v) => {
     /* WebView chặn localStorage — bỏ qua */
   }
 };
-const TAG_COLORS = ["#1664A8", "#5E7A14", "#5A3FD0", "#B8412A"];
+const TAG_COLORS = ["#C2410C", "#9A3412", "#B45309", "#2A1A0A"];
 
 // Ô tiện ích: icon Nông Sơn Số nếu có, không thì rơi về icon cũ (tên lạ do cán bộ tự thêm).
 const Tile = ({ item, className = "", onOpen }) => {
@@ -58,10 +58,10 @@ const Tile = ({ item, className = "", onOpen }) => {
 };
 
 const SectionTitle = ({ tone, icon, children, action }) => (
-  <div style={css("display:flex;align-items:center;justify-content:space-between;padding:24px 20px 12px")}>
+  <div style={css("display:flex;align-items:center;justify-content:space-between;padding:22px 16px 12px")}>
     <div style={css("display:flex;align-items:center;gap:10px")}>
       <span className={`ns-ic ns-xs ns-tn-${tone}`}>{icon}</span>
-      <h2 style={css("margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em")}>{children}</h2>
+      <h2 style={css("margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em")}>{children}</h2>
     </div>
     {action}
   </div>
@@ -123,11 +123,7 @@ const HomePage = () => {
     <Page className="ns-page">
       <div className="ns-root">
         <div className="ns-scr">
-          <div
-            className="ns-hero"
-            style={css("height:300px;padding:22px 20px 0;background:linear-gradient(180deg,#124A94 0%,#1A6AB9 52%,#5AB3E8 100%)")}
-          >
-            <div className="ns-dots" />
+          <div className="ns-hero bhs-open" style={css("padding:20px 16px 72px")}>
             <HeroScene />
             <div style={css("position:relative;display:flex;align-items:center;gap:14px")}>
               <img
@@ -135,14 +131,14 @@ const HomePage = () => {
                 alt={`Logo ${n.phrase}`}
                 width="60"
                 height="60"
-                style={css("flex:0 0 60px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.4),0 10px 22px -6px rgba(5,25,60,.55)")}
+                style={css("flex:0 0 60px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(120,60,0,.25)")}
               />
-              <div style={css("display:flex;flex-direction:column;gap:5px")}>
-                <h1 style={css("margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff")}>
+              <div style={css("display:flex;flex-direction:column;gap:4px;min-width:0")}>
+                <h1 style={css("margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.15;color:#2A1A0A")}>
                   {n.title}
                 </h1>
-                <div style={css("display:flex;align-items:center;gap:8px;color:#DCEBFA;font-size:12.5px;font-weight:500")}>
-                  <span className="ns-live" />
+                <div style={css("display:flex;align-items:center;gap:6px;color:#4A3218;font-size:13px;font-weight:500")}>
+                  <span className="bhs-dot" />
                   {[n.province, n.badge].filter(Boolean).join(" · ")}
                 </div>
               </div>
@@ -150,13 +146,15 @@ const HomePage = () => {
             <HomeSearch />
           </div>
 
+          <PhotoCard />
+
           <div
             className="ns-card ns-rs"
-            style={css("position:relative;z-index:2;margin:14px 16px 0;padding:18px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))")}
+            style={css("position:relative;z-index:2;margin:16px 16px 0;padding:16px 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))")}
           >
             <div className="ns-stat"><b className="ns-num">{fmtInt(pop)}</b><span className="ns-cap">Dân số</span></div>
             <div className="ns-stat"><b className="ns-num">{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span className="ns-cap">Thôn</span></div>
-            <div className="ns-stat"><b className="ns-num">{fmtDec(area)}</b><span className="ns-cap">Diện tích (km²)</span></div>
+            <div className="ns-stat"><b className="ns-num">{fmtDec(area)}</b><span className="ns-cap">Diện tích km²</span></div>
             <div className="ns-stat"><b className="ns-num">{danSo.hoDan != null ? fmtInt(danSo.hoDan) : "—"}</b><span className="ns-cap">Hộ dân</span></div>
           </div>
 
@@ -171,8 +169,8 @@ const HomePage = () => {
             Tiện ích nhanh
           </SectionTitle>
 
-          <div className="ns-card" style={css("margin:0 16px;padding:14px 6px 10px")}>
-            <div className="ns-st" style={css("display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px")}>
+          <div className="ns-card" style={css("margin:0 16px;padding:18px 10px")}>
+            <div className="ns-st" style={css("display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px")}>
               {quickLinks.map((item) => (
                 <Tile key={item._id} item={item} className="ns-rs" onOpen={openLink} />
               ))}
@@ -183,7 +181,7 @@ const HomePage = () => {
             <div style={css("padding:20px 16px 0")}>
               <button type="button" className="ns-banner ns-rs" style={css("animation-delay:.3s")} onClick={() => (digitalTransform.href ? openExternal(digitalTransform.href) : navigate("/tro-ly-so"))}>
                 <span className="ns-sh" />
-                <span className="ns-glass" style={css("flex:0 0 52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#8AD6F7")}>
+                <span className="ns-glass" style={css("flex:0 0 52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#FFAE1F")}>
                   <svg className="ns-sv" viewBox="0 0 24 24" width="26" height="26">
                     <circle cx="12" cy="12" r="2.6" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" />
                     <circle cx="5" cy="18" r="1.8" /><circle cx="19" cy="18" r="1.8" />
@@ -192,7 +190,7 @@ const HomePage = () => {
                 </span>
                 <span style={css("flex:1;display:flex;flex-direction:column;gap:3px")}>
                   <span style={css("font-size:16px;font-weight:800;letter-spacing:-.01em")}>{digitalTransform.title}</span>
-                  <span style={css("font-size:12.5px;font-weight:500;color:#DCEBFA")}>{(digitalTransform.tags || []).join(" · ")}</span>
+                  <span style={css("font-size:12.5px;font-weight:500;color:#FFE7C2")}>{(digitalTransform.tags || []).join(" · ")}</span>
                 </span>
                 <svg className="ns-sv" viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" /></svg>
               </button>
@@ -208,7 +206,7 @@ const HomePage = () => {
               </svg>
             }
             action={
-              <button type="button" className="ns-chip" style={css("color:#1664A8")} onClick={() => navigate("/tin-tuc")}>
+              <button type="button" className="ns-chip" onClick={() => navigate("/tin-tuc")}>
                 <span>Xem thêm</span>
               </button>
             }
@@ -225,7 +223,7 @@ const HomePage = () => {
                 tabIndex={item.link ? 0 : undefined}
                 style={item.link ? { cursor: "pointer" } : undefined}
               >
-                <div style={css("position:relative;height:128px;background:linear-gradient(135deg,#CFE3F7,#EAF3FC);overflow:hidden")}>
+                <div style={css("position:relative;height:128px;background:linear-gradient(135deg,#F6DDB6,#FFF0D9);overflow:hidden")}>
                   {item.image && (
                     <img
                       src={item.image}
@@ -255,7 +253,7 @@ const HomePage = () => {
 
           <div style={css("padding:14px 16px 0")}>
             <div className="ns-oa">
-              <span style={css("flex:0 0 50px;height:50px;border-radius:17px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#8AD6F7")}>
+              <span style={css("flex:0 0 50px;height:50px;border-radius:17px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#FFAE1F")}>
                 <svg className="ns-sv" viewBox="0 0 24 24" width="25" height="25">
                   <path className="ns-t" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 4v-4h-1A1.5 1.5 0 0 1 4 14.5z" />
                   <path d="M8 8.5h8M8 12h5" />
@@ -263,7 +261,7 @@ const HomePage = () => {
               </span>
               <span style={css("flex:1;display:flex;flex-direction:column;gap:3px")}>
                 <span style={css("font-size:14.5px;font-weight:700;line-height:1.3")}>Theo dõi {oa.name || "Zalo OA"}</span>
-                <span style={css("font-size:12px;font-weight:500;color:#BFD6EE;line-height:1.4")}>
+                <span style={css("font-size:12px;font-weight:500;color:#FFE7C2;line-height:1.4")}>
                   {oa.description}
                 </span>
               </span>
@@ -272,7 +270,7 @@ const HomePage = () => {
                 className="ns-oab"
                 onClick={followed ? undefined : handleFollowOA}
                 disabled={followed}
-                style={css(followed ? "background:rgba(255,255,255,.14);color:#fff" : "background:#3DDC97;color:#04281A")}
+                style={css(followed ? "background:rgba(255,255,255,.14);color:#fff;border:0" : "background:#FFAE1F;color:#2A1A0A;border:0")}
               >
                 {followed ? "Đã quan tâm" : "Quan tâm"}
               </button>
@@ -302,7 +300,7 @@ const HomePage = () => {
                   {contact.hotline || contact.phone ? `Hotline: ${contact.hotline || contact.phone}` : "Nhấn để xem thông tin liên hệ"}
                 </span>
               </span>
-              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}><path d="M9 6l6 6-6 6" /></svg>
+              <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#A08A70")}><path d="M9 6l6 6-6 6" /></svg>
             </button>
             {notices.map((n) => (
               <button type="button" className="ns-row ns-tn-gold" key={n._id} onClick={() => navigate("/thong-bao")}>
@@ -315,7 +313,7 @@ const HomePage = () => {
                   <span className="ns-nm">{n.title}</span>
                   <span className="ns-sb">{n.content}</span>
                 </span>
-                <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#8196AD")}><path d="M9 6l6 6-6 6" /></svg>
+                <svg className="ns-sv" viewBox="0 0 24 24" width="18" height="18" style={css("color:#A08A70")}><path d="M9 6l6 6-6 6" /></svg>
               </button>
             ))}
           </div>

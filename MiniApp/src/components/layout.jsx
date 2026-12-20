@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Icon3, { Icons3DDefs } from "./ns/ns-icons3d.jsx";
+import { Icons3DDefs } from "./ns/ns-icons3d.jsx";
 
 // "Hiến kế" tạm ẩn khỏi điều hướng — trang /hien-ke chưa có backend lưu dữ
 // liệu thật (bấm gửi chỉ alert() rồi mất), để dân bấm vào sẽ tưởng đã gửi
@@ -54,7 +54,20 @@ const TABS = [
   },
 ];
 
-// Thanh tab kính mờ nổi, ô sáng trượt theo tab đang chọn (bản thiết kế Nông Sơn Số).
+// Loa phản ánh của bộ giao diện Bến Hiên Số (nút tròn vàng cam giữa thanh tab).
+const MegaphoneIcon = () => (
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M33.5 17.5c2.6 1.8 4 4 4 6.5s-1.4 4.7-4 6.5" fill="none" stroke="#2F7FD0" strokeWidth="3" strokeLinecap="round" />
+    <path d="M38 12.5c4 3 6 7 6 11.5s-2 8.5-6 11.5" fill="none" stroke="#2F7FD0" strokeWidth="3" strokeLinecap="round" />
+    <path d="M13 29l3.5 9.5h4.5L18.5 29z" fill="#8A94A6" />
+    <rect x="5" y="18.5" width="7" height="11" rx="2.5" fill="#5B6475" />
+    <path d="M11 19.5L27 11v26l-16-8.5z" fill="#E8452C" />
+    <ellipse cx="27" cy="24" rx="3.2" ry="13" fill="#C2301B" />
+    <ellipse cx="27.6" cy="24" rx="1.6" ry="8.5" fill="#FFD9A8" />
+  </svg>
+);
+
+// Thanh tab nổi, ô sáng trượt theo tab đang chọn (bộ giao diện Bến Hiên Số: ô xanh đậm + vạch vàng ở tab đang chọn).
 // 5 ô: Trang chủ · Dịch vụ · [Phản ánh — nút tròn nổi giữa] · Liên hệ · Công dân. Ở các
 // trang con (không thuộc tab nào) ô sáng ẩn đi, không đánh dấu nhầm tab.
 const Layout = ({ children }) => {
@@ -91,7 +104,7 @@ const Layout = ({ children }) => {
                 aria-label="Gửi phản ánh"
               >
                 <span className="ns-fab__btn">
-                  <Icon3 name="mega" />
+                  <MegaphoneIcon />
                 </span>
                 <span className="ns-fab__lb">{tab.label}</span>
               </button>
