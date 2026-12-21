@@ -39,8 +39,9 @@ module.exports = {
 
   // URL công khai của Backend — để tạo LINK TUYỆT ĐỐI cho file gửi qua Zalo OA
   // (Zalo cần URL đầy đủ https://...; link tương đối bị bọc thành zalo.me/nf).
-  // DNS benhienapi.dxvtech.vn → 123.30.48.104 (kiểm tra 2026-12-14); TODO: cấp SSL trên VPS.
-  // Đặt PUBLIC_URL trong .env để ghi đè.
+  // DNS benhienapi.dxvtech.vn → 123.30.48.104, đã có SSL (kiểm tra 2026-12-20). Cũng
+  // là gốc URL Zalo tải ảnh tin đã thu nhỏ + ảnh trang PDF (utils/publicMedia.js) —
+  // phải là https công khai. Đặt PUBLIC_URL trong .env để ghi đè.
   publicUrl: process.env.PUBLIC_URL || "https://benhienapi.dxvtech.vn",
 
   // ===== Trợ lý số (Claude API) — tự tắt (503) nếu thiếu API key =====
@@ -91,9 +92,12 @@ module.exports = {
 
   // ===== Tin tức (trang TTĐT xã) =====
   // Parser newsScrapeService.js viết cho CMS14 (kế thừa Nông Sơn), khớp cổng
-  // https://benhien.danang.gov.vn (kiểm tra 2026-12-12). Đặt NEWS_SOURCE_URL trong
-  // .env; để trống thì tự bỏ qua đồng bộ.
+  // https://benhien.danang.gov.vn (kiểm tra 2026-12-12; ngày đăng + trang chi tiết
+  // kiểm tra 2026-12-21). Đặt NEWS_SOURCE_URL trong .env; để trống thì tự bỏ qua đồng bộ.
   newsSourceUrl: process.env.NEWS_SOURCE_URL || "",
+  // Luồng tự động (tạo bài OA + gửi thẻ tin) chỉ nhận tin có ngày đăng trong N ngày
+  // gần nhất — tin cũ hơn (kể cả tin cũ lần đầu mới cào được) không bao giờ tự gửi.
+  newsAutoMaxAgeDays: Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) > 0 ? Number(process.env.NEWS_AUTO_MAX_AGE_DAYS) : 3,
 
   // ===== Cổng góp ý 1022 (gopy.danang.gov.vn) — đồng bộ phản ánh sang hệ thống thành phố =====
   // Xác thực: HTTP Basic Auth. Bắt buộc User-Agent trình duyệt (WAF chặn UA lạ).
@@ -132,12 +136,17 @@ module.exports = {
 
   // ===== Tự động đăng tin cào lên Zalo OA (Nội dung dạng Bài viết) =====
   // Dùng CHUNG token OA của zaloToken.js (KHÔNG tạo token store riêng — tránh
-  // 2 nơi refresh đá nhau làm hỏng token production). "Chỉ tạo bài", KHÔNG
-  // broadcast. Tắt mặc định; bật bằng ZALO_ARTICLE_ENABLED=true trên VPS sau
-  // khi đã chạy backfill để không dồn tin cũ lên OA.
+  // 2 nơi refresh đá nhau làm hỏng token production). Tắt mặc định; bật bằng
+  // ZALO_ARTICLE_ENABLED=true trên VPS sau khi đã chạy backfill để không dồn
+  // tin cũ lên OA. Tin tới người dân đi bằng "thẻ tin" (newsCardService, công tắc
+  // ở AdminWeb) — KHÔNG phải broadcast; luồng TỰ gửi thẻ cũng chỉ chạy khi cờ này bật.
   zaloArticle: {
     enabled: (process.env.ZALO_ARTICLE_ENABLED || "false").toLowerCase() === "true",
     // Ảnh cover mặc định khi tin không có ảnh (Zalo Article bắt buộc có cover)
     defaultCover: process.env.ZALO_ARTICLE_DEFAULT_COVER || "",
+    // Cờ RIÊNG cho bước broadcast (gửi bài đã tạo tới toàn bộ follower) — tách
+    // khỏi "enabled" vì cần quyền Zalo khác + rủi ro cao hơn hẳn (không thể thu
+    // hồi sau khi gửi). OA Bến Hiên dùng thẻ tin — để false.
+    broadcastEnabled: (process.env.ZALO_BROADCAST_ENABLED || "false").toLowerCase() === "true",
   },
 };

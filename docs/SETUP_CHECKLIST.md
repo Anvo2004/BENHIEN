@@ -69,9 +69,28 @@ credentials/ID/nội dung đặc thù Nông Sơn đã gỡ bỏ, thay bằng pla
       `Backend/src/app.js` và `Frontend/AdminWeb/index.html` (đang comment TODO).
 - [x] Trang `/dieu-khoan-su-dung`: đầu mối liên hệ = Phòng VH-XH xã (SĐT, email
       theo CV 58). Còn thiếu địa chỉ trụ sở UBND cụ thể.
-- [ ] Tự động đăng tin lên Zalo OA (`ZALO_ARTICLE_ENABLED`): chỉ bật sau khi
-      cào tin + đã chạy `node scripts/backfill-news-zalo-skip.js` (để không dồn
-      tin cũ lên OA).
+- [ ] **Đăng bài tự động** (code xong 2026-12-21, port từ bản Quế Phước): tin mới
+      trên cổng TTĐT → cào (kèm ngày đăng thật) → tạo "Bài viết" OA đầy đủ (chữ +
+      ảnh, PDF thành ảnh từng trang) → gửi "thẻ tin" tới toàn bộ người quan tâm OA
+      (7h–20h, mỗi tin 1 lần, chỉ tin đăng trong `NEWS_AUTO_MAX_AGE_DAYS` ngày).
+      `ZALO_ARTICLE_ENABLED` là **công tắc tổng**: `false` thì không tự tạo bài, không
+      tự gửi thẻ (gửi tay ở AdminWeb vẫn được). Thứ tự bật trên VPS:
+      1. `Backend/.env`: `PUBLIC_URL=https://benhienapi.dxvtech.vn`,
+         `ZALO_ARTICLE_DEFAULT_COVER=<ảnh https công khai>`,
+         `NEWS_SOURCE_URL=https://benhien.danang.gov.vn`, `ZALO_BROADCAST_ENABLED=false`.
+      2. Chờ cào tin ≥ 1 lượt (log PM2 có `[News] Đồng bộ`; lượt đầu chạy ngay lúc
+         khởi động) — tin cũ được bổ sung `publishedAt`.
+      3. `cd Backend && node scripts/backfill-news-zalo-skip.js`.
+      4. `ZALO_ARTICLE_ENABLED=true` → `pm2 restart benhien-backend --update-env`.
+      5. Gắn Zalo User ID cho tài khoản admin (người đó phải đã quan tâm OA).
+      6. AdminWeb → Gửi tin nhắn Zalo → Thẻ tin → chọn 1 tin → **Gửi thử cho tôi**;
+         kiểm tra ảnh, tiêu đề, bài OA đủ nội dung. Lỗi tạo bài → kiểm tra app Zalo
+         đã có quyền Article API chưa.
+      7. Xác nhận công tắc "Tự động gửi tin mới" đang bật (mặc định bật; cấu hình
+         "tắt" cũ do máy tự tạo trên DB được chuyển sang bật, mốc `since` = lúc đó).
+      8. Theo dõi tin mới đầu tiên (chỉ đọc): `News.zalo.articleId` + `fullContent`,
+         `NewsCardSend` có lượt `auto:true`. Lỗi `-227` (không hoạt động > 45 ngày)
+         và lỗi người không tương tác 7 ngày là bình thường.
 
 ## 4. Tích hợp thành phố / nguồn dữ liệu
 

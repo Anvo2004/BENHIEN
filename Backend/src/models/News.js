@@ -8,9 +8,12 @@ const newsSchema = new mongoose.Schema(
     nid: { type: Number, required: true, unique: true }, // id bài trên CMS (nid/xxxx)
     title: { type: String, required: true },
     summary: { type: String, default: "" },
-    date: { type: String, default: "" }, // dd/MM/yyyy (chuỗi, theo tóm tắt)
+    date: { type: String, default: "" }, // dd/MM/yyyy — ngày đăng trên cổng (trang chi tiết)
+    // Ngày đăng dạng Date (0h giờ VN của `date`) — để luồng tự động CHỈ đăng/gửi tin
+    // mới đăng (newsScrapeService.freshNewsFilter), không bao giờ đẩy tin cũ lên OA.
+    publishedAt: { type: Date, default: null },
     tag: { type: String, default: "Tin tức" },
-    source: { type: String, default: "" }, // tên cơ quan lấy từ SiteInfo lúc cào (siteNames.js)
+    source: { type: String, default: "" }, // tên đơn vị lấy từ SiteInfo lúc cào (newsScrapeService)
     link: { type: String, default: "" },
     imageUrl: { type: String, default: "" }, // URL Cloudinary sau khi re-host
     scrapedAt: { type: Date, default: Date.now },
@@ -24,12 +27,24 @@ const newsSchema = new mongoose.Schema(
       // tiết), không chỉ tóm tắt.
       fullContent: { type: Boolean, default: false },
       // Phiên bản cách dựng nội dung bài (zaloNewsService.ARTICLE_BODY_VERSION) —
-      // bài chưa đầy đủ dựng bằng bản cũ được dựng lại khi gửi thẻ tin.
+      // bài chưa đầy đủ dựng bằng bản cũ được dựng lại khi gửi thẻ tin. Chỉ ghi
+      // khi Zalo nhận đúng bản đầy đủ nhất.
       bodyVersion: { type: Number, default: 0 },
+      bodyRetries: { type: Number, default: 0 }, // số lần đã dựng lại mà Zalo vẫn từ chối bản đầy đủ
+      lastReject: { type: String, default: "" }, // lý do Zalo bỏ bản đầy đủ (hiện ở AdminWeb)
+      // Bài Zalo đã nhận nhưng xử lý chưa xong (verify quá hạn) — lượt sau verify
+      // tiếp bằng token này thay vì tạo bài mới (tránh bài rác trên OA).
+      pending: {
+        token: { type: String, default: "" },
+        at: { type: Date, default: null },
+        meta: { type: mongoose.Schema.Types.Mixed, default: null },
+      },
       postedAt: { type: Date, default: null },
       attempts: { type: Number, default: 0 },
       lastError: { type: String, default: "" },
-      skip: { type: Boolean, default: false }, // backfill đánh dấu bỏ qua tin cũ
+      // Bỏ qua tin này: không đăng bài OA, không tự gửi thẻ tin (backfill đánh dấu
+      // tin cũ; cán bộ cũng có thể đặt cho tin không muốn gửi cho dân).
+      skip: { type: Boolean, default: false },
       // Đã tạo bài (articleId) KHÁC đã gửi (broadcastedAt) — tạo bài thành công không
       // đảm bảo broadcast cũng thành công (2 lệnh gọi API tách biệt).
       broadcastedAt: { type: Date, default: null },
@@ -38,6 +53,7 @@ const newsSchema = new mongoose.Schema(
       // tạo được bài OA, không lấy được danh sách follower), quá AUTO_MAX_ATTEMPTS thì thôi.
       cardAttempts: { type: Number, default: 0 },
       cardError: { type: String, default: "" },
+      cardAttemptAt: { type: Date, default: null }, // lần thử gần nhất — hết lượt vẫn thử lại sau vài giờ
     },
   },
   { timestamps: true }
