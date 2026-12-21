@@ -5,6 +5,8 @@ const path = require("path");
 const config = require("./config");
 const routes = require("./routes");
 const { getChativeWidgetUrl, renderChativePage } = require("./utils/chative");
+const SiteInfo = require("./models/SiteInfo");
+const { getSiteNames } = require("./services/siteNames");
 
 const app = express();
 
@@ -39,7 +41,7 @@ app.get("/", (req, res) => res.send(`
     <!-- TODO: xác minh domain API Bến Hiên với Zalo Platform (Zalo Developers → Xác thực domain)
          rồi bỏ comment thẻ dưới. Mã gắn với domain cụ thể — KHÔNG dùng lại mã của Nông Sơn. -->
     <!-- <meta name="zalo-platform-site-verification" content="TODO" /> -->
-    <title>BenHien API</title>
+    <title>Mini App API</title>
 </head>
 <body>API is running</body>
 </html>
@@ -48,16 +50,29 @@ app.get("/", (req, res) => res.send(`
 // Trang Điều khoản sử dụng & Chính sách quyền riêng tư — Zalo Mini App
 // Console (Xét duyệt phiên bản → Bước 2) bắt buộc phải có 1 URL công khai
 // mô tả dữ liệu/quyền mà Mini App sử dụng trước khi duyệt bản phát hành.
-// Nội dung lấy từ SiteInfo thật (không bịa số liệu/cam kết thời hạn cụ thể
-// ngoài mức chung chung, hợp lý). Sửa nội dung ở đây khi UBND xã có yêu cầu
-// khác — trang tĩnh, không qua DB vì đây là văn bản pháp lý cần rà soát tay.
-app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
+// Thông tin nhận diện (tên app, cơ quan, địa chỉ, website, đầu mối quyền riêng
+// tư) đọc từ SiteInfo; lời văn pháp lý cố định ở đây vì cần rà soát tay
+// (không bịa số liệu/cam kết thời hạn cụ thể ngoài mức chung chung, hợp lý).
+app.get("/dieu-khoan-su-dung", async (req, res) => {
+  // Tên app/cơ quan/địa chỉ/website + đầu mối quyền riêng tư đọc từ SiteInfo (AdminWeb →
+  // "Nội dung MiniApp"), không hardcode; phần lời văn pháp lý giữ cố định ở đây.
+  const n = await getSiteNames();
+  const si = (await SiteInfo.findOne().lean().catch(() => null)) || {};
+  const pv = si.privacy || {};
+  const esc = (s) =>
+    String(s || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const app = esc(n.appName || "Mini App");
+  const office = esc(n.office);
+  const officeFull = esc([n.office, n.province].filter(Boolean).join(", "));
+  const portal = n.phrase ? `Cổng thông tin điện tử ${esc(n.phrase)}${n.website ? ` (${esc(n.website)})` : ""}` : "Cổng thông tin điện tử của địa phương";
+  const line = (label, v) => (v ? `<p>${label}: ${esc(v)}</p>` : "");
+  res.send(`
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — Bến Hiên Số</title>
+  <title>Điều khoản sử dụng &amp; Chính sách quyền riêng tư — ${app}</title>
   <style>
     body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; line-height: 1.6; color: #1a1a1a; }
     h1 { font-size: 22px; margin-bottom: 4px; }
@@ -71,10 +86,10 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 </head>
 <body>
   <h1>Điều khoản sử dụng &amp; Chính sách quyền riêng tư</h1>
-  <p class="updated">Ứng dụng "Bến Hiên Số" — Cập nhật lần cuối: 14/12/2026</p>
+  <p class="updated">Ứng dụng "${app}"${pv.updatedDate ? ` — Cập nhật lần cuối: ${esc(pv.updatedDate)}` : ""}</p>
 
   <h2>1. Đơn vị vận hành</h2>
-  <p>Zalo Mini App "Bến Hiên Số" do <strong>UBND xã Bến Hiên, Thành phố Đà Nẵng</strong> vận
+  <p>Zalo Mini App "${app}" do <strong>${officeFull}</strong> vận
   hành, phục vụ công dân tra cứu thông tin hành chính, gửi phản ánh - kiến nghị và nhận
   thông báo từ chính quyền xã.</p>
 
@@ -122,7 +137,7 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 
   <h2>5. Liên kết đến trang bên ngoài</h2>
   <p>Một số tiện ích mở trang của cơ quan nhà nước khác ngay trong ứng dụng, như Cổng Dịch vụ
-  công quốc gia, Cổng thông tin điện tử xã Bến Hiên (benhien.danang.gov.vn), Cổng dịch vụ công
+  công quốc gia, ${portal}, Cổng dịch vụ công
   và Bản đồ số thành phố Đà Nẵng, Cổng dịch vụ dữ liệu
   thành phố, VNeID, trợ lý số DaNang AI của Tổng đài 1022. Ứng dụng không gửi dữ liệu cá nhân
   của bạn sang các trang này; thông tin bạn nhập trực tiếp trên các trang đó thuộc phạm vi
@@ -150,17 +165,17 @@ app.get("/dieu-khoan-su-dung", (req, res) => res.send(`
 
   <h2>9. Liên hệ</h2>
   <div class="contact-box">
-    <p><strong>UBND xã Bến Hiên</strong></p>
-    <p>Địa chỉ: xã Bến Hiên, thành phố Đà Nẵng</p>
-    <!-- Đầu mối liên hệ theo CV 58/CV-VHXH ngày 14/12/2026 của Phòng VH-XH xã. -->
-    <p>Đầu mối: Phòng Văn hóa - Xã hội xã Bến Hiên</p>
-    <p>Điện thoại: 0397 707 271</p>
-    <p>Email: bacal@danang.gov.vn</p>
-    <p>Website: benhien.danang.gov.vn</p>
+    <p><strong>${office}</strong></p>
+    ${line("Địa chỉ", n.address || [n.phrase, n.province].filter(Boolean).join(", "))}
+    ${line("Đầu mối", pv.contactUnit)}
+    ${line("Điện thoại", pv.phone || n.phone)}
+    ${line("Email", pv.email || n.email)}
+    ${line("Website", n.website)}
   </div>
 </body>
 </html>
-`));
+`);
+});
 
 // Trợ lý Công dân số: trang chỉ chứa chatbot Chative, MiniApp nhúng bằng iframe
 // (xem utils/chative.js). Chưa cấu hình CHATIVE_WIDGET_URL thì 404.

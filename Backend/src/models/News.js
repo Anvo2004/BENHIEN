@@ -10,7 +10,7 @@ const newsSchema = new mongoose.Schema(
     summary: { type: String, default: "" },
     date: { type: String, default: "" }, // dd/MM/yyyy (chuỗi, theo tóm tắt)
     tag: { type: String, default: "Tin tức" },
-    source: { type: String, default: "UBND xã Bến Hiên" },
+    source: { type: String, default: "" }, // tên cơ quan lấy từ SiteInfo lúc cào (siteNames.js)
     link: { type: String, default: "" },
     imageUrl: { type: String, default: "" }, // URL Cloudinary sau khi re-host
     scrapedAt: { type: Date, default: Date.now },

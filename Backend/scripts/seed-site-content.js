@@ -119,6 +119,13 @@ const SITE_INFO = {
     title: "Chuyển đổi số xã Bến Hiên",
     tags: ["Chính quyền số", "Kinh tế số", "Xã hội số"],
   },
+  // Trang /dieu-khoan-su-dung — đầu mối theo CV 58/CV-VHXH ngày 14/12/2026 (Phòng VH-XH xã).
+  privacy: {
+    contactUnit: "Phòng Văn hóa - Xã hội xã Bến Hiên",
+    email: "bacal@danang.gov.vn",
+    phone: "0397 707 271",
+    updatedDate: "14/12/2026",
+  },
 };
 
 module.exports = { VILLAGES, DAN_SO, DU_LICH, VAN_HOA, SITE_INFO };

@@ -11,6 +11,10 @@ const siteInfoSchema = new mongoose.Schema({
   branding: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Nội dung trang Dịch vụ: { eyebrow, heading, stats: [{ value, label }], steps: [string] }
   servicesGuide: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // Trang /dieu-khoan-su-dung (Zalo bắt buộc khi duyệt bản phát hành): đầu mối tiếp nhận
+  // yêu cầu về dữ liệu cá nhân — tách khỏi `contact` vì có thể là phòng/cán bộ phụ trách
+  // chứ không phải liên hệ chung của UBND. { contactUnit, email, phone, updatedDate }
+  privacy: { type: mongoose.Schema.Types.Mixed, default: {} },
   updatedAt: { type: Date, default: Date.now },
 });
 

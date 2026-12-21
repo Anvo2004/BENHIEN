@@ -4,6 +4,7 @@ const DuLich = require("../models/DuLich");
 const VanHoa = require("../models/VanHoa");
 const SiteInfo = require("../models/SiteInfo");
 const { requireRole } = require("../middleware/auth");
+const siteNames = require("../services/siteNames");
 
 const router = express.Router();
 
@@ -24,6 +25,9 @@ function singletonRoutes(path, Model) {
       { ...body, updatedAt: new Date() },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
+    // Tên xã/cơ quan dùng trong tin Zalo, bài OA, payload 1022... đọc từ SiteInfo
+    // qua cache — làm mới ngay để thay đổi có hiệu lực không cần restart.
+    if (Model === SiteInfo) siteNames.invalidate();
     res.json(doc);
   });
 }

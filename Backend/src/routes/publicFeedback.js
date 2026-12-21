@@ -1,4 +1,5 @@
 const express = require("express");
+const { getSiteNames } = require("../services/siteNames");
 const multer = require("multer");
 const Category = require("../models/Category");
 const Feedback = require("../models/Feedback");
@@ -141,9 +142,10 @@ router.post("/feedbacks", uploadImages, async (req, res) => {
   // Lời cảm ơn gửi ngay, KHÔNG kèm mã — mã 1022 sẽ nhắn riêng khi cổng cấp.
   // Best-effort: Zalo API trục trặc cũng không được làm hỏng lượt gửi của người dân.
   try {
+    const { office } = await getSiteNames();
     await sendZaloText(
       userId,
-      `Cảm ơn bạn đã gửi phản ánh tới UBND xã Bến Hiên.\nLĩnh vực: ${
+      `Cảm ơn bạn đã gửi phản ánh tới ${office}.\nLĩnh vực: ${
         category?.name || "Chưa phân loại"
       }\n${
         imageUrls.length ? `Đã đính kèm ${imageUrls.length} ảnh.\n` : ""

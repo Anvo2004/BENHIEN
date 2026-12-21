@@ -19,6 +19,7 @@ const config = require("../src/config");
 const cgy = require("../src/services/cgy1022Service");
 const Feedback = require("../src/models/Feedback");
 const Category = require("../src/models/Category");
+const { getSiteNames } = require("../src/services/siteNames");
 
 const SEND = process.argv.includes("--send");
 
@@ -44,7 +45,7 @@ const SEND = process.argv.includes("--send");
   };
 
   console.log("Endpoint:", config.cgy1022.baseUrl + config.cgy1022.gopyPath);
-  const preview = cgy.buildPayload({ ...draft, categoryId: category || null });
+  const preview = cgy.buildPayload({ ...draft, categoryId: category || null }, await getSiteNames());
   console.log("Payload:", JSON.stringify(preview, null, 2));
 
   if (!SEND) {

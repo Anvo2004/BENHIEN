@@ -1,4 +1,5 @@
 const { getAccessToken, refreshAccessToken } = require("./zaloToken");
+const { getSiteNames } = require("../services/siteNames");
 
 // ============================================================
 // Zalo OA Open API — "Nội dung dạng Bài viết" (article).
@@ -85,7 +86,7 @@ async function createArticle({ title, author, description, coverPhotoUrl, bodyTe
   const payload = {
     type: "normal",
     title: truncate(title, 140),
-    author: truncate(author || "UBND xã Bến Hiên", 50),
+    author: truncate(author || (await getSiteNames()).office, 50),
     cover: { cover_type: "photo", photo_url: coverPhotoUrl, status: "show" },
     description: truncate(description || title, 250),
     body: body && body.length ? body : [{ type: "text", content: bodyText || description || title }],

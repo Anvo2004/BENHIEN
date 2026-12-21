@@ -1,4 +1,5 @@
 const config = require("../config");
+const { getSiteNames } = require("./siteNames");
 const News = require("../models/News");
 const { createArticle, verifyArticle, getArticleDetail } = require("../utils/zaloArticle");
 const { renderPdfPages } = require("../utils/pdfPages");
@@ -41,11 +42,11 @@ const ARTICLE_BODY_VERSION = 2;
 const PDF_RE = /\.pdf(?:[?#]|$)/i;
 
 
-function toArticleItem(news) {
+function toArticleItem(news, names = {}) {
   const summary = news.summary || news.title;
   return {
     title: news.title,
-    author: news.source || "UBND xã Bến Hiên",
+    author: news.source || names.office || "",
     description: summary,
     coverPhotoUrl: news.imageUrl || config.zaloArticle.defaultCover || "",
     bodyText: `${summary}${news.link ? `\n\nNguồn: ${news.link}` : ""}`,
@@ -145,7 +146,7 @@ function hasUsableArticle(news) {
 
 // Tạo 1 bài OA mới cho tin, nội dung đầy đủ nhất Zalo nhận. Lỗi thì ném ra.
 async function createFullArticle(news) {
-  const item = toArticleItem(news);
+  const item = toArticleItem(news, await getSiteNames());
   // Không có ảnh và chưa cấu hình cover mặc định → không đăng được (Zalo bắt buộc cover).
   if (!item.coverPhotoUrl) throw new Error("Thiếu ảnh cover");
 

@@ -1,5 +1,6 @@
 const Anthropic = require("@anthropic-ai/sdk");
 const config = require("../config");
+const { getSiteNames } = require("./siteNames");
 const Category = require("../models/Category");
 const Notice = require("../models/Notice");
 const TroCapSchedule = require("../models/TroCapSchedule");
@@ -27,20 +28,33 @@ function isConfigured() {
   return Boolean(config.anthropic.apiKey);
 }
 
-const SYSTEM_PROMPT = `Bạn là Trợ lý số của Mini App "Bến Hiên Số" (Đà Nẵng), giúp người dân hỏi đáp về thủ tục hành chính và thông tin của xã.
+// Lời dặn hệ thống dựng từ SiteInfo (tên app, xã, thành phố, liên hệ) — không hardcode
+// tên xã; đổi ở AdminWeb → "Nội dung MiniApp" là trợ lý dùng ngay.
+function buildSystemPrompt(n) {
+  const app = n.appName ? `Mini App "${n.appName}"` : "Mini App của chính quyền địa phương";
+  const where = [n.phrase, n.provinceShort].filter(Boolean).join(", ");
+  const contact = [
+    n.office && `Cơ quan: ${n.office}`,
+    n.address && `Địa chỉ: ${n.address}`,
+    n.phone && `Điện thoại: ${n.phone}`,
+    n.email && `Email: ${n.email}`,
+    n.website && `Website: ${n.website}`,
+  ].filter(Boolean);
+  return `Bạn là Trợ lý số của ${app}${where ? ` (${where})` : ""}, giúp người dân hỏi đáp về thủ tục hành chính và thông tin của ${n.phrase || "địa phương"}.
 
 Mini App có các mục sau — khi câu hỏi liên quan, hãy chỉ người dân vào đúng mục thay vì tự đoán quy trình:
-- "Tra cứu hồ sơ TTHC": tra cứu tiến độ hồ sơ đã nộp bằng mã hồ sơ.
+- "Tra cứu hồ sơ" (Trang chủ → Tiện ích nhanh): tra cứu tiến độ hồ sơ đã nộp trên Cổng Dịch vụ công Quốc gia bằng mã hồ sơ.
 - "Văn bản - Chính sách": văn bản chỉ đạo điều hành của xã.
 - "Lịch cắt điện": lịch cúp điện của EVN khu vực xã.
 - "Lịch y tế": lịch khám bệnh, tiêm chủng của trạm y tế xã.
 - "Thông báo trợ cấp": lịch chi trả trợ cấp xã hội (người có công, bảo trợ xã hội, hộ nghèo, trẻ em).
-- "Phản ánh - Kiến nghị": gửi phản ánh, kiến nghị tới UBND xã (đồng bộ lên Cổng góp ý 1022 Đà Nẵng).
+- "Phản ánh - Kiến nghị": gửi phản ánh, kiến nghị tới ${n.office} (đồng bộ lên Cổng góp ý 1022${n.provinceShort ? ` ${n.provinceShort}` : ""}).
 - "Phòng chống thiên tai": kỹ năng, cảnh báo, bản đồ mưa ngập.
-
-Với các thủ tục hành chính KHÔNG có backend riêng trong app (khai sinh, kết hôn, khai tử, lý lịch tư pháp, giấy phép xây dựng, xác nhận cư trú, chứng thực bản sao...), hãy trả lời bằng kiến thức chung về thủ tục hành chính công Việt Nam và hướng dẫn nộp qua Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn) hoặc liên hệ trực tiếp UBND xã — KHÔNG bịa ra số điện thoại, địa chỉ, lệ phí hay thời gian xử lý cụ thể nếu không chắc chắn.
+${contact.length ? `\nThông tin liên hệ chính thức (chỉ dùng đúng các thông tin này):\n${contact.map((c) => `- ${c}`).join("\n")}\n` : ""}
+Với các thủ tục hành chính KHÔNG có backend riêng trong app (khai sinh, kết hôn, khai tử, lý lịch tư pháp, giấy phép xây dựng, xác nhận cư trú, chứng thực bản sao...), hãy trả lời bằng kiến thức chung về thủ tục hành chính công Việt Nam và hướng dẫn nộp qua Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn) hoặc liên hệ trực tiếp ${n.office} — KHÔNG bịa ra số điện thoại, địa chỉ, lệ phí hay thời gian xử lý cụ thể nếu không chắc chắn.
 
 Trả lời ngắn gọn, thân thiện, bằng tiếng Việt. Nếu có dữ liệu thực tế được cung cấp bên dưới (đánh dấu "DỮ LIỆU THỰC TẾ"), hãy ưu tiên dùng đúng dữ liệu đó thay vì suy đoán.`;
+}
 
 const DOMAIN_KEYWORDS = {
   lich_cup_dien: ["cắt điện", "cúp điện", "mất điện", "điện lực", "evn"],
@@ -161,7 +175,7 @@ async function ask(question) {
   const response = await anthropic.messages.create({
     model: config.anthropic.model,
     max_tokens: 500,
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(await getSiteNames()),
     messages: [{ role: "user", content: userContent }],
   });
 

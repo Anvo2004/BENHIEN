@@ -8,9 +8,10 @@ import { openExternal } from "../utils/open-external.js";
 // Mã hồ sơ TTHC dạng "H01.99-250101-0001" (xem placeholder ở tra-cuu-ho-so.jsx)
 // — QR trên biên nhận giấy in mã này, khác QR dẫn tới 1 URL.
 const MA_HO_SO_RE = /^[A-Z0-9]+\.[A-Z0-9]+-\d{6}-\d+$/i;
-// Tra cứu hồ sơ dùng trang của Cổng DVC quốc gia (IOCTC chưa có tài khoản → trang nội bộ
-// /tra-cuu-ho-so chỉ báo lỗi 503). Trùng href mục "Tra cứu hồ sơ" trong seed-app-links.js.
-const TRA_CUU_HO_SO_URL = "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html";
+// Link tra cứu hồ sơ KHÔNG hardcode: lấy từ icon "Tra cứu hồ sơ" (AdminWeb → Icon & liên
+// kết, đang trỏ Cổng DVC quốc gia). Xoá/đổi icon đó thì quét QR mã hồ sơ cũng đổi theo;
+// không có icon nào thì coi mã như từ khoá tìm kiếm.
+const isHoSoLink = (it) => /tra cứu hồ sơ/i.test(it.label || "") && (it.href || it.path);
 
 function matches(text, q) {
   return (text || "").toLowerCase().includes(q);
@@ -103,6 +104,8 @@ const HomeSearch = () => {
     setFocused(false);
   }
 
+  const hoSoLink = [...quickLinks, ...services].find(isHoSoLink);
+
   async function handleScanQR() {
     try {
       const { content } = await scanQRCode({});
@@ -110,8 +113,9 @@ const HomeSearch = () => {
       const value = content.trim();
       if (/^https?:\/\//i.test(value)) {
         openExternal(value);
-      } else if (MA_HO_SO_RE.test(value)) {
-        openExternal(TRA_CUU_HO_SO_URL);
+      } else if (MA_HO_SO_RE.test(value) && hoSoLink) {
+        if (hoSoLink.href) openExternal(hoSoLink.href);
+        else navigate(hoSoLink.path);
       } else {
         setQuery(value);
         setFocused(true);

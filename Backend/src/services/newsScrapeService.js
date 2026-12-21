@@ -1,6 +1,7 @@
 const cheerio = require("cheerio");
 const config = require("../config");
 const News = require("../models/News");
+const { getSiteNames } = require("./siteNames");
 const { uploadFromBuffer } = require("../utils/cloudinary");
 
 // ============================================================
@@ -169,7 +170,7 @@ async function syncNews() {
       summary: it.summary,
       date: it.date,
       tag: it.tag,
-      source: "UBND xã Bến Hiên",
+      source: (await getSiteNames()).office,
       link: it.link,
       imageUrl,
       scrapedAt: new Date(),

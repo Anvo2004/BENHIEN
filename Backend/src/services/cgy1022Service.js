@@ -1,4 +1,5 @@
 const config = require("../config");
+const { getSiteNames } = require("./siteNames");
 
 // ============================================================
 // Đồng bộ phản ánh sang Cổng góp ý 1022 (gopy.danang.gov.vn)
@@ -47,8 +48,9 @@ function getLinhVucId(categoryName) {
   return config.cgy1022.linhVucDefault !== "" ? Number(config.cgy1022.linhVucDefault) : null;
 }
 
-// Map document Feedback (đã populate categoryId) → body POST /api/gopy
-function buildPayload(fb) {
+// Map document Feedback (đã populate categoryId) → body POST /api/gopy.
+// `names` = getSiteNames() (tên xã lấy từ SiteInfo, không hardcode).
+function buildPayload(fb, names = {}) {
   const categoryName = fb.categoryId?.name || "";
   const created = new Date(fb.createdAt || Date.now());
 
@@ -70,12 +72,12 @@ function buildPayload(fb) {
 
   return {
     userId: Number(config.cgy1022.userId) || 0,
-    tenDayDu: fb.displayName || "Người dân xã Bến Hiên",
+    tenDayDu: fb.displayName || (names.phrase ? `Người dân ${names.phrase}` : "Người dân"),
     email: config.cgy1022.defaultEmail,
     soDienThoai: fb.contact || "",
     tieuDe,
     noiDungYKien: content,
-    noiDienRa: fb.location?.address || "Xã Bến Hiên, Đà Nẵng",
+    noiDienRa: fb.location?.address || names.place || names.office || "",
     latitude: fb.location?.lat ?? 0,
     longitude: fb.location?.lng ?? 0,
     ngayDienRa,
@@ -94,7 +96,7 @@ function buildPayload(fb) {
 async function pushFeedback(fb) {
   if (!isConfigured()) return { ok: false, error: "CGY1022 chưa cấu hình (.env)" };
 
-  const payload = buildPayload(fb);
+  const payload = buildPayload(fb, await getSiteNames());
   if (payload.linhVucId == null) {
     return { ok: false, error: `Chưa map linhVucId cho danh mục "${fb.categoryId?.name || "?"}"` };
   }

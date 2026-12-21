@@ -80,6 +80,17 @@ const GROUPS = [
       { key: 'steps', label: 'Các bước nộp hồ sơ (mỗi dòng 1 bước)', type: 'lines' },
     ],
   },
+  {
+    title: 'Điều khoản & quyền riêng tư',
+    hint: 'Hiện ở trang /dieu-khoan-su-dung của API (Zalo bắt buộc khi duyệt bản phát hành). Tên app, tên cơ quan, địa chỉ, website lấy từ các mục trên.',
+    path: 'privacy',
+    fields: [
+      { key: 'contactUnit', label: 'Đầu mối tiếp nhận yêu cầu về dữ liệu', placeholder: 'Phòng Văn hóa - Xã hội xã ...' },
+      { key: 'email', label: 'Email đầu mối' },
+      { key: 'phone', label: 'Điện thoại đầu mối (không bắt buộc)' },
+      { key: 'updatedDate', label: 'Ngày cập nhật điều khoản', placeholder: '14/12/2026' },
+    ],
+  },
 ]
 
 const DAN_SO_FIELDS = [

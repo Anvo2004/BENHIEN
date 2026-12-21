@@ -1,5 +1,6 @@
 const config = require("../config");
 const VanBan = require("../models/VanBan");
+const { getSiteNames } = require("./siteNames");
 
 // ============================================================
 // Cào "Văn bản địa phương" từ cổng TTĐT xã Bến Hiên (config.vanBanSourceUrl,
@@ -80,6 +81,8 @@ async function syncVanBan() {
     return 0;
   }
 
+  const names = await getSiteNames();
+  const sourceLabel = names.phrase ? `Cổng TTĐT ${names.phrase}` : "Cổng TTĐT";
   let upserted = 0;
   for (const r of rows) {
     const doc = {
@@ -88,7 +91,7 @@ async function syncVanBan() {
       soHieu: r.soHieu || parseSoHieu(r.title),
       ngayBanHanh: parseNgaydang(r.dateStr),
       category: detectCategory(r.title),
-      source: "Cổng TTĐT xã Bến Hiên",
+      source: sourceLabel,
       crawledAt: new Date(),
     };
     await VanBan.updateOne({ detailUrl: doc.detailUrl }, { $set: doc }, { upsert: true });
