@@ -1,7 +1,8 @@
 const mongoose = require("mongoose");
 
 // Danh sách thôn xã Bến Hiên sau sắp xếp — nhập tay qua route admin
-// (Postman/AdminWeb), không có nguồn cào tự động.
+// AdminWeb → "Thôn xóm" (Frontend/AdminWeb/src/pages/ThonXomPage.jsx), không có nguồn
+// cào tự động. Số thôn ở /api/public/dan-so tự đếm theo collection này.
 const villageSchema = new mongoose.Schema({
   ten: { type: String, required: true },
   biThu: { type: String, default: "" },

@@ -14,6 +14,7 @@ import SettingsPage from '@/pages/SettingsPage'
 import MessagesPage from '@/pages/MessagesPage'
 import TroCapPage from '@/pages/TroCapPage'
 import LichYTePage from '@/pages/LichYTePage'
+import ThonXomPage from '@/pages/ThonXomPage'
 import ThuTucHanhChinhPage from '@/pages/ThuTucHanhChinhPage'
 import AppLinksPage from '@/pages/AppLinksPage'
 import SiteContentPage from '@/pages/SiteContentPage'
@@ -40,6 +41,7 @@ export default function App() {
                 <Route path="/feedbacks/:id" element={<FeedbackDetailPage />} />
                 <Route path="/tro-cap" element={<TroCapPage />} />
                 <Route path="/lich-y-te" element={<LichYTePage />} />
+                <Route path="/thon-xom" element={<ThonXomPage />} />
                 <Route path="/thu-tuc-hanh-chinh" element={<ThuTucHanhChinhPage />} />
                 <Route path="/app-links" element={<AppLinksPage />} />
                 <Route path="/site-content" element={<SiteContentPage />} />

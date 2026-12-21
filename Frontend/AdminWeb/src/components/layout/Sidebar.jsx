@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, MessageSquare, Users, LogOut, Settings, Send, Wallet, Stethoscope, FileText, LayoutGrid, SlidersHorizontal, Award } from 'lucide-react'
+import { LayoutDashboard, MessageSquare, Users, LogOut, Settings, Send, Wallet, Stethoscope, FileText, LayoutGrid, SlidersHorizontal, Award, Home } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import logoImg from '@/images/logobenhien.jpg'
@@ -74,6 +74,7 @@ export default function Sidebar() {
           <NavItem to="/feedbacks"  icon={MessageSquare}   label="Góp ý & Phản ánh" />
           <NavItem to="/tro-cap"    icon={Wallet}          label="Lịch chi trả trợ cấp" />
           <NavItem to="/lich-y-te"  icon={Stethoscope}     label="Lịch y tế" />
+          <NavItem to="/thon-xom"  icon={Home}            label="Thôn xóm" />
           <NavItem to="/thu-tuc-hanh-chinh" icon={FileText} label="Thủ tục hành chính" />
           <NavItem to="/cong-dan" icon={Award} label="Công dân & Tích điểm" />
           <NavItem to="/app-links" icon={LayoutGrid} label="Icon & liên kết MiniApp" />

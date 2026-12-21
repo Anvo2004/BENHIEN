@@ -132,7 +132,7 @@ const GROUPS = [
 const DAN_SO_FIELDS = [
   { key: 'tongDanSo', label: 'Tổng dân số (người)' },
   { key: 'dienTichKm2', label: 'Diện tích (km²)' },
-  { key: 'soThon', label: 'Số thôn' },
+  { key: 'soThon', label: 'Số thôn (tự đếm theo trang Thôn xóm, chỉ dùng ô này khi danh sách thôn trống)' },
   { key: 'hoDan', label: 'Số hộ dân' },
 ]
 

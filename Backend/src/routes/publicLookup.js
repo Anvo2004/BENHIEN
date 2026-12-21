@@ -170,8 +170,20 @@ router.get("/pctt-skills", (req, res) => {
 
 // ===== Dân số / Du lịch / Văn hóa (singleton content, sửa qua admin route) =====
 router.get("/dan-so", async (req, res) => {
-  const doc = (await DanSo.findOne().lean()) || {};
-  res.json(doc);
+  const [doc, villages] = await Promise.all([
+    DanSo.findOne().lean(),
+    Village.find({}, { soHo: 1 }).lean(),
+  ]);
+  const out = doc || {};
+  // Số thôn tự đếm theo danh sách AdminWeb → "Thôn xóm", để không lệch khi
+  // thêm/xoá thôn. Ô "Số thôn" nhập tay chỉ dùng khi danh sách còn trống.
+  if (villages.length) out.soThon = villages.length;
+  // Số hộ: giữ số xã nhập tay; chưa nhập thì cộng từ các thôn — chỉ khi thôn
+  // nào cũng có số hộ, cộng thiếu sẽ ra tổng sai.
+  if (out.hoDan == null && villages.length && villages.every((v) => v.soHo != null)) {
+    out.hoDan = villages.reduce((s, v) => s + v.soHo, 0);
+  }
+  res.json(out);
 });
 
 router.get("/du-lich", async (req, res) => {
