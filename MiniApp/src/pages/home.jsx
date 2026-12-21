@@ -8,7 +8,7 @@ import HomeSearch from "../components/home-search.jsx";
 import { nsTone } from "../components/ns/ns-icons.jsx";
 import Glyph, { name3 } from "../components/ns/ns-glyph.jsx";
 import { HeroScene, PhotoCard } from "../components/ns/ns-scenes.jsx";
-import { css, useCountUp, fmtInt, fmtDec } from "../components/ns/ns-util.js";
+import { css } from "../components/ns/ns-util.js";
 import API_BASE_URL from "../data/api-config.js";
 import { openExternal } from "../utils/open-external.js";
 import useNews from "../data/use-news.js";
@@ -73,7 +73,6 @@ const HomePage = () => {
   const { names: n, info: siteInfo, contact } = useSite();
 
   const [notices, setNotices] = useState([]);
-  const [danSo, setDanSo] = useState({});
   const [quickLinks, setQuickLinks] = useState([]);
   const [followed, setFollowed] = useState(readFollowed);
 
@@ -84,7 +83,6 @@ const HomePage = () => {
         .then(ok)
         .catch(fail);
     get("thong-bao", (d) => setNotices((d.items || []).slice(0, 2)), () => setNotices([]));
-    get("dan-so", (d) => setDanSo(d || {}), () => setDanSo({}));
     get("app-links?section=quick_link", (d) => setQuickLinks(d.items || []), () => setQuickLinks([]));
 
     // Hỏi Zalo trạng thái quan tâm thật (không bật hộp thoại xin quyền).
@@ -97,9 +95,6 @@ const HomePage = () => {
       })
       .catch(() => {});
   }, []);
-
-  const pop = useCountUp(danSo.tongDanSo);
-  const area = useCountUp(danSo.dienTichKm2);
 
   const digitalTransform = siteInfo.digitalTransform || {};
   const oa = siteInfo.zaloOA || {};
@@ -147,16 +142,6 @@ const HomePage = () => {
           </div>
 
           <PhotoCard />
-
-          <div
-            className="ns-card ns-rs"
-            style={css("position:relative;z-index:2;margin:16px 16px 0;padding:16px 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))")}
-          >
-            <div className="ns-stat"><b className="ns-num">{fmtInt(pop)}</b><span className="ns-cap">Dân số</span></div>
-            <div className="ns-stat"><b className="ns-num">{danSo.soThon != null ? fmtInt(danSo.soThon) : "—"}</b><span className="ns-cap">Thôn</span></div>
-            <div className="ns-stat"><b className="ns-num">{fmtDec(area)}</b><span className="ns-cap">Diện tích km²</span></div>
-            <div className="ns-stat"><b className="ns-num">{danSo.hoDan != null ? fmtInt(danSo.hoDan) : "—"}</b><span className="ns-cap">Hộ dân</span></div>
-          </div>
 
           <SectionTitle
             tone="gold"
