@@ -49,7 +49,6 @@ const QUICK_LINKS = [
 // Sao y nguyên MiniApp/src/data/services.js — SERVICES (section=service)
 const SERVICES = [
   { icon: "campaign", color: "o", label: "Phản ánh - Kiến nghị", type: "online", path: "/phan-anh" },
-  { icon: "folder_open", color: "b", label: "Tra cứu hồ sơ TTHC", type: "online", href: "https://vpcp.dichvucong.gov.vn/p/home/dvc-tra-cuu-ho-so.html" },
   { icon: "description", color: "a", label: "Văn bản - Chính sách", type: "online", path: "/van-ban" },
   { icon: "bolt", color: "v", label: "Lịch cắt điện", type: "online", path: "/lich-cup-dien" },
   { icon: "vaccines", color: "g", label: "Lịch y tế - Tiêm chủng", type: "online", path: "/lich-y-te" },
