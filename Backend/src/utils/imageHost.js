@@ -30,12 +30,10 @@ async function exists(file) {
   }
 }
 
-async function shrink(url, out) {
+// Ảnh (buffer bất kỳ định dạng) → JPEG rộng tối đa MAX_WIDTH. Dùng chung với
+// newsScrapeService.rehostImage (ảnh đại diện tin quá nặng, vd. infographic PNG 5,5 MB).
+async function toJpeg(data) {
   const { createCanvas, loadImage } = require("@napi-rs/canvas");
-  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = Buffer.from(await res.arrayBuffer());
-  if (data.length > MAX_DOWNLOAD_BYTES) throw new Error("ảnh quá lớn");
   const img = await loadImage(data);
   const scale = Math.min(1, MAX_WIDTH / img.width);
   const canvas = createCanvas(Math.round(img.width * scale), Math.round(img.height * scale));
@@ -44,9 +42,18 @@ async function shrink(url, out) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   const jpeg = await canvas.encode("jpeg", JPEG_QUALITY);
+  return { jpeg, width: canvas.width, height: canvas.height };
+}
+
+async function shrink(url, out) {
+  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = Buffer.from(await res.arrayBuffer());
+  if (data.length > MAX_DOWNLOAD_BYTES) throw new Error("ảnh quá lớn");
+  const { jpeg, width, height } = await toJpeg(data);
   await fs.mkdir(path.dirname(out), { recursive: true });
   await fs.writeFile(out, jpeg);
-  return { bytes: jpeg.length, width: canvas.width, height: canvas.height, source: data.length };
+  return { bytes: jpeg.length, width, height, source: data.length };
 }
 
 // Trả URL ảnh mà Zalo tải được: ảnh nhẹ → URL gốc; ảnh nặng → bản thu nhỏ do
@@ -73,4 +80,4 @@ async function zaloFriendlyImage(url) {
   }
 }
 
-module.exports = { zaloFriendlyImage };
+module.exports = { zaloFriendlyImage, toJpeg, MAX_DOWNLOAD_BYTES };

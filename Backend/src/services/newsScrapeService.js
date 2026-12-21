@@ -3,6 +3,7 @@ const config = require("../config");
 const News = require("../models/News");
 const { getSiteNames } = require("./siteNames");
 const { uploadFromBuffer } = require("../utils/cloudinary");
+const { toJpeg, MAX_DOWNLOAD_BYTES } = require("../utils/imageHost");
 
 // ============================================================
 // Cào tin tức từ cổng TTĐT xã Bến Hiên (config.newsSourceUrl = origin, vd.
@@ -72,6 +73,12 @@ function extractDate(summary) {
   return "";
 }
 
+// Tin không có ảnh đại diện: CMS14 vẫn trả ảnh giữ chỗ /images/noimage.png ("IMAGE
+// NOT AVAILABLE" — kiểm tra 2026-12-21, tin nid 4489/4486). Coi như KHÔNG có ảnh để
+// thẻ tin/bài OA dùng ZALO_ARTICLE_DEFAULT_COVER thay vì gửi ảnh giữ chỗ cho dân.
+const PLACEHOLDER_IMG_RE = /\/images\/no-?image\.(png|jpe?g|gif)(?:[?#]|$)/i;
+const realThumb = (url) => (url && !PLACEHOLDER_IMG_RE.test(url) ? url : "");
+
 async function fetchCategory(origin, path, tag) {
   const url = `${origin}/${encodeURI(path)}`;
   const res = await fetch(url, { headers: { "User-Agent": UA } });
@@ -95,7 +102,7 @@ async function fetchCategory(origin, path, tag) {
       date: extractDate(summary),
       tag,
       link: toAbsoluteUrl(href, origin),
-      imageUrl: toAbsoluteUrl($el.find("img.anhminhhoa").first().attr("src"), origin),
+      imageUrl: realThumb(toAbsoluteUrl($el.find("img.anhminhhoa").first().attr("src"), origin)),
     });
   });
   return items;
@@ -149,8 +156,15 @@ async function rehostImage(srcUrl) {
     const res = await fetch(srcUrl, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return "";
     if (/text\/html/i.test(res.headers.get("content-type") || "")) return "";
-    const buffer = Buffer.from(await res.arrayBuffer());
-    if (!buffer.length || buffer.length > IMG_MAX_BYTES) return "";
+    let buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length || buffer.length > MAX_DOWNLOAD_BYTES) return "";
+    // Ảnh quá nặng (vd. infographic PNG 5,5 MB — tin nid 4488) → thu nhỏ thành JPEG
+    // thay vì bỏ trắng ảnh đại diện như trước.
+    if (buffer.length > IMG_MAX_BYTES) {
+      const before = buffer.length;
+      buffer = (await toJpeg(buffer)).jpeg;
+      console.log(`[News] Thu nhỏ ảnh ${(before / 1048576).toFixed(2)}MB → ${Math.round(buffer.length / 1024)}KB: ${srcUrl}`);
+    }
     const result = await uploadFromBuffer(buffer, "benhien-news");
     return result.secure_url || "";
   } catch (err) {
@@ -183,8 +197,11 @@ async function syncNews() {
         const publishedAt = toPublishedAt(set.date || existing.date);
         if (publishedAt) set.publishedAt = publishedAt;
       }
+      // Cổng không còn/không có ảnh đại diện (ảnh giữ chỗ noimage đã bị lọc) → bỏ
+      // ảnh đã lưu (bản cũ lưu nhầm chính ảnh giữ chỗ "IMAGE NOT AVAILABLE").
+      if (!it.imageUrl && existing.imageUrl) set.imageUrl = "";
       // Tin cũ còn trỏ ảnh về cổng xã (bị chặn) → tải về một lần; đã host rồi thì giữ nguyên.
-      if (!existing.imageUrl || isSourceImage(existing.imageUrl)) {
+      else if (!existing.imageUrl || isSourceImage(existing.imageUrl)) {
         const hosted = it.imageUrl ? await rehostImage(it.imageUrl) : "";
         if (hosted) set.imageUrl = hosted;
       }
