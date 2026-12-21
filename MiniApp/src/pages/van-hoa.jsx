@@ -45,6 +45,7 @@ const VanHoaPage = () => {
       </div>
 
       {/* Hoạt động văn hóa */}
+      {hoatDong.length > 0 && (
       <Box className="section">
         <div className="section__title">⭐ Hoạt động văn hóa</div>
         <div className="culture-activities">
@@ -64,10 +65,12 @@ const VanHoaPage = () => {
           ))}
         </div>
       </Box>
+      )}
 
-      {/* Di sản văn hóa được công nhận */}
+      {/* Di sản - truyền thống */}
+      {diSan.length > 0 && (
       <Box className="section">
-        <div className="section__title">🏅 Di sản văn hóa được công nhận</div>
+        <div className="section__title">🏅 Di sản - Truyền thống</div>
         <div className="heritage-list">
           {diSan.map((item) => (
             <button
@@ -87,12 +90,14 @@ const VanHoaPage = () => {
           ))}
         </div>
       </Box>
+      )}
 
-      {/* Điểm văn hóa - tâm linh nổi bật */}
+      {/* Điểm văn hóa nổi bật */}
+      {diemNoiBat.length > 0 && (
       <Box className="section">
         <div className="culture-spots-container">
           <div className="culture-spots-container__title">
-            🏔️ Điểm văn hóa - tâm linh nổi bật
+            🏔️ Điểm văn hóa nổi bật
           </div>
           <div className="culture-spots-grid">
             {diemNoiBat.map((spot) => (
@@ -111,8 +116,10 @@ const VanHoaPage = () => {
           </div>
         </div>
       </Box>
+      )}
 
       {/* Tin tức văn hóa */}
+      {tinTuc.length > 0 && (
       <Box className="section">
         <div className="section__title">📰 Tin tức văn hóa</div>
         <div className="culture-news-list">
@@ -146,6 +153,7 @@ const VanHoaPage = () => {
           })}
         </div>
       </Box>
+      )}
 
       <DetailSheet item={selected} fallbackIcon="🏯" onClose={() => setSelected(null)} />
     </Page>

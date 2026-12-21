@@ -42,6 +42,7 @@ const DuLichPage = () => {
       </div>
 
       {/* Điểm nổi bật */}
+      {diemNoiBat.length > 0 && (
       <Box className="section">
         <div className="section__title">✨ Điểm nổi bật</div>
         <div className="tourism-highlights">
@@ -61,8 +62,10 @@ const DuLichPage = () => {
           ))}
         </div>
       </Box>
+      )}
 
       {/* Địa điểm tham quan */}
+      {diemThamQuan.length > 0 && (
       <Box className="section">
         <div className="section__title">📍 Địa điểm tham quan</div>
         <div className="tourism-attractions">
@@ -90,6 +93,7 @@ const DuLichPage = () => {
           ))}
         </div>
       </Box>
+      )}
 
       <DetailSheet item={selected} fallbackIcon="⛰️" onClose={() => setSelected(null)} />
     </Page>

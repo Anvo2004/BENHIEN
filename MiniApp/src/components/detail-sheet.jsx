@@ -1,6 +1,7 @@
 import React from "react";
 import { Sheet } from "zmp-ui";
 import CardMedia from "./card-media.jsx";
+import { openExternal } from "../utils/open-external.js";
 
 // Dùng Sheet của zmp-ui (thay vì overlay position:fixed tự viết) — overlay tự
 // viết bị BottomNavigation (z-index riêng của zmp-ui, nằm ngoài stacking
@@ -25,6 +26,11 @@ const DetailSheet = ({ item, fallbackIcon, onClose }) => {
             {item.subtitle && <div className="detail-sheet__subtitle">{item.subtitle}</div>}
             {item.desc && <div className="detail-sheet__desc">{item.desc}</div>}
             {item.address && <div className="detail-sheet__address">📍 {item.address}</div>}
+            {item.link && (
+              <button type="button" className="detail-sheet__link" onClick={() => openExternal(item.link)}>
+                📰 Xem bài viết gốc
+              </button>
+            )}
           </div>
         </div>
       )}

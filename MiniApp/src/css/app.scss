@@ -3818,3 +3818,17 @@ body {
   font-weight: 600;
 }
 
+.detail-sheet__link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid #ff8a00;
+  border-radius: 10px;
+  background: #fff;
+  color: #e06f00;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
