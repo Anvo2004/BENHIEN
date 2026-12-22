@@ -116,7 +116,7 @@ export default function ThonXomPage() {
             <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={resetForm}><X className="h-4 w-4" /></Button>
           </div>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {field('ten', 'Tên thôn *', { placeholder: 'VD: Thôn A Xờ', required: true })}
+            {field('ten', 'Tên thôn *', { placeholder: 'VD: Thôn Mà Cooih', required: true })}
             {field('thuTu', 'Thứ tự hiển thị', { inputMode: 'numeric', placeholder: 'Bỏ trống = xếp cuối' })}
             {field('biThu', 'Bí thư chi bộ')}
             {field('thonTruong', 'Thôn trưởng')}
