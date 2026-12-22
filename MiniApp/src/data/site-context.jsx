@@ -8,6 +8,9 @@ import API_BASE_URL from "./api-config.js";
 // phần đó thay vì hiện tên xã sai.
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
+// Ảnh banner: Backend trả đường dẫn tương đối ("/brand/hero/...") hoặc URL đầy đủ.
+const resolveUrl = (u) => (/^https?:\/\//i.test(u) ? u : `${API_BASE_URL}${u.startsWith("/") ? "" : "/"}${u}`);
+
 function derive(info) {
   const b = info?.branding || {};
   const contact = info?.contact || {};
@@ -18,6 +21,9 @@ function derive(info) {
     info: info || {},
     contact,
     guide: info?.servicesGuide || {},
+    heroPhotos: (Array.isArray(info?.heroPhotos) ? info.heroPhotos : [])
+      .filter((u) => typeof u === "string" && u.trim())
+      .map((u) => resolveUrl(u.trim())),
     names: {
       appName: b.appName || "",
       shortName: b.shortName || "",

@@ -1,24 +1,47 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useSite } from "../../data/site-context.jsx";
 import canh1 from "../../static/hero/canh-1.jpg";
 import canh2 from "../../static/hero/canh-2.jpg";
 import canh3 from "../../static/hero/canh-3.jpg";
 
-// Ảnh phong cảnh xã: 3 ảnh tự chuyển (crossfade + zoom chậm) hoàn toàn bằng
-// CSS — xem `.ns-photos` trong ns.css. Ảnh gốc ở docs/Images, bản thu nhỏ ở
-// static/hero/. Muốn đổi ảnh: thay file trong static/hero/ (giữ tên) rồi build.
-const PHOTOS = [canh1, canh2, canh3];
+// Ảnh banner Trang chủ lấy từ Backend (SiteInfo.heroPhotos, chưa cấu hình thì
+// Backend trả bộ mặc định ở Backend/public/brand/hero) — đổi ảnh/thứ tự không cần
+// build lại MiniApp. 3 ảnh đóng gói sẵn dưới đây chỉ dùng khi không tải được từ Backend.
+const FALLBACK = [canh1, canh2, canh3];
+const SLIDE_MS = 5000;
 
-const HeroPhotos = () => (
-  <div className="ns-photos" aria-hidden="true">
-    {PHOTOS.map((src, i) => (
-      <img key={src} src={src} alt="" className={`ns-photo ns-photo--${i + 1}`} decoding="async" />
-    ))}
-    <div className="ns-photos__shade" />
-  </div>
-);
+const HeroPhotos = () => {
+  const { heroPhotos, loaded } = useSite();
+  const photos = heroPhotos.length ? heroPhotos : loaded ? FALLBACK : [];
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    setIdx(0);
+    if (photos.length < 2) return undefined;
+    const t = setInterval(() => setIdx((i) => (i + 1) % photos.length), SLIDE_MS);
+    return () => clearInterval(t);
+  }, [photos.join("|")]);
+
+  return (
+    <div className="ns-photos" aria-hidden="true">
+      {photos.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className={`bhs-slide${i === idx ? " is-on" : ""}`}
+          decoding="async"
+          loading={i < 2 ? "eager" : "lazy"}
+        />
+      ))}
+      <div className="ns-photos__shade" />
+    </div>
+  );
+};
 
 // Khung "Ảnh toàn cảnh xã" của Trang chủ (bộ giao diện Bến Hiên Số): thẻ 16:9
-// viền trắng, kéo chồng lên phần đầu vàng cam, bên trong là 3 ảnh tự chuyển.
+// viền trắng, kéo chồng lên phần đầu vàng cam, bên trong là các ảnh tự chuyển
+// (mờ dần + zoom chậm, xem `.bhs-slide` trong bhs-theme.css).
 export const PhotoCard = ({ caption }) => (
   <div className="bhs-photo ns-rs">
     <HeroPhotos />

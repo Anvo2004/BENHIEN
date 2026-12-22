@@ -204,6 +204,8 @@ router.get("/chatbot", (req, res) => {
 
 router.get("/site-info", async (req, res) => {
   const doc = (await SiteInfo.findOne().lean()) || {};
+  const photos = (doc.heroPhotos || []).filter((u) => typeof u === "string" && u.trim());
+  doc.heroPhotos = photos.length ? photos : SiteInfo.DEFAULT_HERO_PHOTOS;
   res.json(doc);
 });
 
