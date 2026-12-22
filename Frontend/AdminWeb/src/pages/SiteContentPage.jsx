@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
+import HeroPhotosCard from '@/components/HeroPhotosCard'
 
 // Mọi thông tin hiển thị trong MiniApp (tên xã, liên hệ, nội dung trang Dịch vụ, số liệu dân số...)
 // đều nằm ở đây — MiniApp đọc trực tiếp từ backend nên sửa xong là có hiệu lực ngay, không phải
@@ -271,6 +272,8 @@ export default function SiteContentPage() {
         Mọi thông tin hiển thị trong MiniApp được quản lý tại đây. Sau khi lưu, người dân thấy ngay
         nội dung mới — không cần cập nhật hay gửi duyệt lại ứng dụng.
       </p>
+
+      <HeroPhotosCard />
 
       <Card className="p-4">
         <h2 className="font-semibold mb-1">Số liệu dân số - diện tích</h2>
